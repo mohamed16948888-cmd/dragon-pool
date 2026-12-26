@@ -517,7 +517,7 @@
 
     // ===== الأكواد: بنحفظ بصمة الكود مش الكود نفسه =====
     // كل سطر: بصمة الكود، واسم السكن اللي بيفتحه
-    const CODES = { '919623871644030': 'dragon' };
+    const CODES = { '919623871644030': 'dragon', '3938308464851627': 'reset' };
 
     function fingerprint(text) {
       let a = 0xdeadbeef, b = 0x41c6ce57;
@@ -533,10 +533,21 @@
     function redeem(code) {
       const id = CODES[fingerprint(code.trim().toUpperCase())];
       if (!id) return '❌ Wrong code';
+      if (id === 'reset') return lockDragon();
       if (!wallet.owned.includes(id)) wallet.owned.push(id);
       wallet.skin = id;
       saveWallet();
       return '✅ Unlocked!';
+    }
+
+    // يلغي كود التنين: يشيل العصاية ومميزاتها (والنيون اللي اتشرت بالكوينز اللانهائية)
+    function lockDragon() {
+      wallet.owned = wallet.owned.filter((id) => id !== 'dragon' && id !== 'neon');
+      if (!wallet.owned.includes(wallet.skin)) wallet.skin = 'classic';
+      wallet.theme = wallet.balls = 'classic';
+      setAuto(false);
+      saveWallet();
+      return '🔒 Dragon removed';
     }
 
     function chooseSkin(skin) {

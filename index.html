@@ -127,6 +127,16 @@
     @media (max-height: 640px) { .hero { width: min(300px, 80%); } .shop-card .showcase { display: none; } }
     .menu #autoBtn[hidden], .menu #themeBtn[hidden], .menu #ballsBtn[hidden] { display: none; }
     .menu button[aria-pressed="true"] { background: linear-gradient(#ffe6a3, #c9932f); color: #1a1000; font-weight: 700; }
+    #levels button { width: 100%; }
+    .party { position: fixed; inset: 0; z-index: 60; display: grid; place-content: center; justify-items: center; gap: 8px; background: #000c; color: #fff; overflow: hidden; text-align: center; }
+    .party[hidden], #micBtn[hidden] { display: none; }
+    .party b { font-size: 4.5rem; animation: pop .8s ease infinite alternate; }
+    .party strong { font-size: 2rem; color: #ffd54a; max-width: 90vw; overflow-wrap: anywhere; }
+    .party i { position: absolute; top: -20px; width: 9px; height: 15px; animation: fall linear infinite; }
+    @keyframes pop { to { transform: scale(1.25) rotate(8deg); } }
+    @keyframes fall { to { transform: translateY(105vh) rotate(720deg); } }
+    #micBtn { position: fixed; right: 12px; bottom: 12px; z-index: 30; width: 52px; height: 52px; border-radius: 50%; border: 2px solid #fff5; background: #1a2233; font-size: 1.5rem; }
+    #micBtn.on { background: #1d8a4e; border-color: #7dff6b; }
   </style>
 </head>
 <body>
@@ -158,6 +168,20 @@
     </aside>
   </div>
   <input type="file" id="song" accept="audio/*" hidden>
+
+  <div class="overlay center" id="levels" hidden>
+    <div class="card finder">
+      <h2>🤖 Choose level</h2>
+      <div class="list" id="levelList"></div>
+      <button type="button" id="closeLevels">Close</button>
+    </div>
+  </div>
+
+  <div class="party" id="party" role="status" hidden>
+    <div id="confetti"></div>
+    <b>🏆</b><strong id="partyName"></strong><span>WINS!</span>
+  </div>
+  <button type="button" id="micBtn" aria-label="Microphone" aria-pressed="false" hidden>🔇</button>
 
   <div class="overlay center" id="shop" hidden>
     <div class="card finder">
@@ -394,7 +418,11 @@
       return { number, x, y, vx: 0, vy: 0, active: true };
     }
 
+    let celebrated = false, partyTimer = null, botError = 0.035;
+
     function reset() {
+      celebrated = false;
+      stopParty();
       cueBall = newBall(0, 200, 200);
       balls = [cueBall];
       RACK.forEach((column, c) => {
@@ -717,6 +745,7 @@
 
     function leaveOnline() {
       searchId++; // يلغي أي بحث شغال
+      stopVoice();
       peer?.destroy();
       peer = connection = friend = me = pendingSync = null;
     }
@@ -736,7 +765,6 @@
     }
 
     // ===== الروبوت =====
-    const BOT_ERROR = 0.035; // نسبة الغلط في التصويب: قللها يبقى أصعب
     const BOT_DELAY = 900;
     let botTimer = null, botAim = null;
 
@@ -781,7 +809,7 @@
         const length = distance(nearest) || 1;
         best = { nx: (nearest.x - cueBall.x) / length, ny: (nearest.y - cueBall.y) / length, speed: 11 };
       }
-      const angle = Math.atan2(best.ny, best.nx) + (Math.random() - 0.5) * 2 * BOT_ERROR;
+      const angle = Math.atan2(best.ny, best.nx) + (Math.random() - 0.5) * 2 * botError;
       const speed = Math.max(4, Math.min(best.speed, MAX_POWER));
       return { nx: Math.cos(angle), ny: Math.sin(angle), power: speed / MAX_POWER, score: best.score ?? 0 };
     }
@@ -931,6 +959,7 @@
         if (m.k === 'ack') this.opened();
         else if (m.k === 'got') { for (const n of this.unsent.keys()) if (n <= m.n) this.unsent.delete(n); }
         else if (m.k === 'fin') this.lost();
+        else if (m.k === 'voice') this.emit('voice', m); // الصوت مبيتبعتش تاني لو ضاع
         else if (m.k === 'msg') {
           if (m.n >= this.next) this.early.set(m.n, m.d);
           while (this.early.has(this.next)) {
@@ -1394,11 +1423,14 @@
         showScores();
         sendProfile();
         showMessage(`Connected! You are Player ${me + 1}`);
+        startVoice(link);
       };
       link.on('open', connected);
       if (link.open) connected();
       link.on('data', receive);
       link.on('close', () => {
+        stopVoice();
+        if (celebrated) return; // اللعبة خلصت خلاص
         netStatus('Your friend left. Create or join a room again.');
         showStart(true);
       });
@@ -1424,6 +1456,7 @@
       showScores();
       showMessage(state.message);
       checkReward();
+      celebrate();
     }
 
     function receive(data) {
@@ -1570,6 +1603,7 @@
       showScores();
       finishOnline(shooter);
       checkReward();
+      celebrate();
       planBot();
     }
 
@@ -2147,7 +2181,7 @@
       send({ type: 'reset' });
     });
     document.getElementById('solo').addEventListener('click', () => play('solo'));
-    document.getElementById('robot').addEventListener('click', () => play('bot'));
+    document.getElementById('robot').addEventListener('click', () => (document.getElementById('levels').hidden = false));
     document.getElementById('online').addEventListener('click', () => {
       netStatus('');
       showStart(true);
@@ -2227,6 +2261,173 @@
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) { openInbox(); prepareRoom(); }
     });
+    // ===== مستويات الروبوت: كل ما يصعب يدي فلوس أكتر =====
+    const LEVELS = [
+      { name: '🙂 Easy', error: 0.09, reward: 20 },
+      { name: '😎 Normal', error: 0.035, reward: 50 },
+      { name: '🔥 Hard', error: 0.012, reward: 150 },
+      { name: '💀 Legend', error: 0.002, reward: 400 },
+    ];
+    document.getElementById('levelList').replaceChildren(...LEVELS.map((level) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = `${level.name} — win ${level.reward} 🪙`;
+      button.addEventListener('click', () => {
+        botError = level.error;
+        REWARDS.bot = level.reward;
+        document.getElementById('levels').hidden = true;
+        play('bot');
+      });
+      return button;
+    }));
+    document.getElementById('closeLevels').addEventListener('click', () => (document.getElementById('levels').hidden = true));
+
+    // ===== احتفال الفوز وبعده نرجع اللوبي =====
+    function celebrate() {
+      if (!isOver()) { celebrated = false; return; }
+      if (celebrated) return;
+      celebrated = true;
+      const name = mode === 'solo' ? myName() : nameOf(winner);
+      document.getElementById('partyName').textContent = name;
+      const colors = ['#ffd54a', '#4fe0ff', '#ff5d8f', '#7dff6b', '#ffffff'];
+      document.getElementById('confetti').replaceChildren(...Array.from({ length: 80 }, (_, i) => {
+        const piece = document.createElement('i');
+        piece.style.left = `${Math.random() * 100}%`;
+        piece.style.background = colors[i % colors.length];
+        piece.style.animationDelay = `${Math.random() * 1.5}s`;
+        piece.style.animationDuration = `${2 + Math.random() * 2}s`;
+        return piece;
+      }));
+      document.getElementById('party').hidden = false;
+      SOUNDS.win();
+      partyTimer = setTimeout(() => {
+        stopParty();
+        toggleMenu(false);
+        showStart();
+        // بنستنى شوية قبل ما نقفل الاتصال عشان موبايل صاحبك يلحق يخلص
+        const link = connection;
+        if (link) partyTimer = setTimeout(() => connection === link && leaveOnline(), 6000);
+      }, 5000);
+    }
+
+    function stopParty() {
+      clearTimeout(partyTimer);
+      document.getElementById('party').hidden = true;
+    }
+
+    // ===== لما تخرج من اللعبة الصوت يقف =====
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        setMic(false);
+        song.pause();
+        audio?.suspend();
+      } else if (audio) unlockAudio();
+    });
+
+    // ===== المايك: صوتك بيتبعت مشفر للي بتلعب معاه =====
+    const VOICE_RATE = 8000;
+    let mic = null, voiceKeys = null, voiceKey = null, voiceSent = 0, voiceHeard = 0, voiceTime = 0;
+    const micBtn = document.getElementById('micBtn');
+    const toBase64 = (bytes) => { let s = ''; for (const b of bytes) s += String.fromCharCode(b); return btoa(s); };
+    const fromBase64 = (text) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
+    // ضغط الصوت (mu-law): كل عينة في بايت واحد
+    const encodeSample = (x) => Math.round((Math.sign(x) * Math.log1p(255 * Math.min(Math.abs(x), 1)) / Math.log(256)) * 127) + 128;
+    const decodeSample = (b) => { const y = (b - 128) / 127; return Math.sign(y) * (Math.pow(256, Math.abs(y)) - 1) / 255; };
+
+    async function startVoice(link) {
+      voiceKey = null;
+      voiceSent = voiceHeard = voiceTime = 0;
+      micBtn.hidden = false;
+      link.on('voice', playVoice);
+      link.on('data', async (data) => {
+        if (data.type !== 'key') return;
+        const theirs = await crypto.subtle.importKey('raw', fromBase64(data.key), { name: 'ECDH', namedCurve: 'P-256' }, false, []);
+        const pair = await voiceKeys;
+        voiceKey = await crypto.subtle.deriveKey({ name: 'ECDH', public: theirs }, pair.privateKey, { name: 'AES-GCM', length: 128 }, false, ['encrypt', 'decrypt']);
+      });
+      voiceKeys = crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, false, ['deriveKey']);
+      const pair = await voiceKeys;
+      link.send({ type: 'key', key: toBase64(new Uint8Array(await crypto.subtle.exportKey('raw', pair.publicKey))) });
+    }
+
+    function stopVoice() {
+      setMic(false);
+      micBtn.hidden = true;
+      voiceKey = null;
+    }
+
+    async function sendVoice(samples) {
+      if (!voiceKey || !connection?.open) return;
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const sealed = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, voiceKey, samples);
+      connection?.post({ k: 'voice', n: ++voiceSent, iv: toBase64(iv), d: toBase64(new Uint8Array(sealed)) });
+    }
+
+    async function playVoice(m) {
+      if (!voiceKey || document.hidden || m.n <= voiceHeard) return; // النسخة التانية من السيرفر التاني
+      audio ??= new AudioContext();
+      audio.resume();
+      voiceHeard = m.n;
+      let bytes;
+      try {
+        bytes = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromBase64(m.iv) }, voiceKey, fromBase64(m.d)));
+      } catch { return; }
+      const sound = audio.createBuffer(1, bytes.length, VOICE_RATE);
+      sound.getChannelData(0).set(Float32Array.from(bytes, decodeSample));
+      const source = audio.createBufferSource();
+      source.buffer = sound;
+      source.connect(audio.destination);
+      if (voiceTime < audio.currentTime || voiceTime > audio.currentTime + 1.5) voiceTime = audio.currentTime + 0.15;
+      source.start(voiceTime);
+      voiceTime += sound.duration;
+    }
+
+    async function setMic(on) {
+      micBtn.classList.toggle('on', on);
+      micBtn.textContent = on ? '🎙️' : '🔇';
+      micBtn.setAttribute('aria-pressed', on);
+      if (!on) {
+        mic?.stream.getTracks().forEach((track) => track.stop());
+        mic?.context.close();
+        mic = null;
+        return;
+      }
+      unlockAudio();
+      let stream;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+      } catch {
+        setMic(false);
+        return showMessage('Allow the microphone to talk');
+      }
+      const context = new AudioContext();
+      const source = context.createMediaStreamSource(stream);
+      const processor = context.createScriptProcessor(4096, 1, 1);
+      const step = context.sampleRate / VOICE_RATE;
+      let chunk = [], position = 0, sum = 0, count = 0;
+      processor.onaudioprocess = (event) => {
+        for (const sample of event.inputBuffer.getChannelData(0)) {
+          sum += sample;
+          count++;
+          if (++position >= step) {
+            position -= step;
+            chunk.push(sum / count);
+            sum = count = 0;
+          }
+        }
+        if (chunk.length < 2000) return; // ربع ثانية
+        const loud = Math.sqrt(chunk.reduce((t, x) => t + x * x, 0) / chunk.length) > 0.008;
+        if (loud) sendVoice(Uint8Array.from(chunk, encodeSample));
+        chunk = [];
+      };
+      source.connect(processor);
+      processor.connect(context.destination);
+      mic = { stream, context };
+      showMessage('Mic on');
+    }
+    micBtn.addEventListener('click', () => setMic(!mic));
+
+
     document.getElementById('mute').addEventListener('click', (event) => {
       muted = !muted;
       song.muted = muted;

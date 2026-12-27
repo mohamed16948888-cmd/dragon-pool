@@ -142,6 +142,12 @@
     header:has(#micBtn:not([hidden])) .player { gap: 4px; padding: 3px 6px 3px 3px; font-size: .85rem; }
     header:has(#micBtn:not([hidden])) .avatar { width: 22px; height: 22px; }
     #micBtn.on { background: #1d8a4e; border-color: #7dff6b; }
+    #myCard { width: min(340px, 100%); flex: none; display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 20px; border: 1px solid var(--royal-gold); background: linear-gradient(#16263f, #0a1120); text-align: left; }
+    #myCard .avatar { width: 56px; height: 56px; font-size: 1.4rem; border: 2px solid var(--royal-gold); }
+    #myCard .info { flex: 1; min-width: 0; display: grid; gap: 4px; }
+    #myCard b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #myCard small { color: var(--royal-gold); }
+    #myCard progress { width: 100%; height: 8px; accent-color: #4fe0ff; }
   </style>
 </head>
 <body>
@@ -178,7 +184,7 @@
 
   <div class="overlay center" id="levels" hidden>
     <div class="card finder">
-      <h2>🤖 Choose level</h2>
+      <h2>🤖 Levels</h2>
       <div class="list" id="levelList"></div>
       <button type="button" id="closeLevels">Close</button>
     </div>
@@ -195,7 +201,7 @@
       <img class="showcase" alt="">
       <p class="coins"></p>
       <div class="list" id="skins"></div>
-      <small>Win vs Robot: 50 🪙 · Win online: 100 🪙</small>
+      <small>Robot or online win: +1 EXP · 100 EXP = 1 level · 🐉 Level 100 gets Dragon’s Wrath</small>
       <form class="redeem" id="codeForm">
         <input type="text" id="promo" maxlength="20" placeholder="Enter code" autocomplete="off" autocapitalize="characters" aria-label="Code" dir="ltr">
         <button type="submit" class="save">OK</button>
@@ -222,6 +228,11 @@
     <div class="logo">8</div>
     <img class="hero" id="hero" alt="">
     <h1>DRAGON POOL</h1>
+
+    <button type="button" id="myCard">
+      <span class="avatar"></span>
+      <span class="info"><b dir="auto"></b><small></small><progress max="100" value="0" aria-label="EXP"></progress></span>
+    </button>
 
     <div class="modes" id="modes">
       <button type="button" class="mode" id="solo"><b>🎯</b><span>Solo<small>Practice on your own</small></span></button>
@@ -339,15 +350,15 @@
 
     // ===== موسيقى الخلفية: لحن متواصل هادي =====
     // كل سطر = مقطع: نوتة الباص، الكورد، واللحن (بالهرتز، و 0 سكتة)
-    const BARS = [
-      { bass: 131, chord: [262, 330, 392, 494], melody: [659, 0, 784, 659, 587, 0, 523, 0] }, // Cmaj7
-      { bass: 110, chord: [220, 262, 330, 392], melody: [523, 0, 659, 0, 784, 880, 784, 0] }, // Am7
-      { bass: 87,  chord: [175, 220, 262, 330], melody: [880, 0, 784, 659, 523, 0, 659, 0] }, // Fmaj7
-      { bass: 98,  chord: [196, 247, 294, 349], melody: [587, 0, 494, 587, 784, 0, 698, 587] }, // G7
+    const BARS = [ // لحن فخم وتقيل
+      { bass: 110, chord: [220, 262, 330, 440], melody: [440, 0, 0, 0, 523, 0, 659, 0] }, // Am
+      { bass: 87,  chord: [175, 220, 262, 349], melody: [698, 0, 0, 0, 659, 0, 523, 0] }, // F
+      { bass: 131, chord: [196, 262, 330, 392], melody: [784, 0, 0, 0, 659, 0, 523, 0] }, // C
+      { bass: 98,  chord: [196, 247, 294, 392], melody: [587, 0, 0, 0, 494, 0, 0, 0] }, // G
     ];
-    const BEAT = 0.5;              // طول النوتة بالثواني
+    const BEAT = 0.6;              // طول النوتة بالثواني
     const BAR = BEAT * 8;
-    const MUSIC_VOLUME = 0.8;
+    const MUSIC_VOLUME = 1.8;
     let musicOn = true, musicTimer = null, musicBus = null, nextBar = 0, barIndex = 0;
 
     function musicNote(frequency, start, duration, volume, type, attack) {
@@ -387,11 +398,21 @@
     song.loop = true;
     song.volume = 0.4;
 
+    // الموسيقى بره الماتش بس
+    const startScreen = document.getElementById('start');
+    new MutationObserver(() => {
+      if (startScreen.hidden) stopMusic();
+      else if (audio) startMusic();
+    }).observe(startScreen, { attributes: true, attributeFilter: ['hidden'] });
+
+    // أول لمسة في أي حتة تشغل الصوت (المتصفح مبيسمحش قبل اللمس)
+    document.addEventListener('pointerup', () => unlockAudio());
+
     function startMusic() {
-      if (!musicOn) return;
+      if (!musicOn || startScreen.hidden) return;
       if (song.src) {
         song.muted = muted;
-        song.play();
+        song.play().catch(() => {}); // المتصفح ممكن يمنعه قبل أول لمسة
         return;
       }
       if (musicTimer) return;
@@ -536,6 +557,14 @@
     ];
     const WALLET_KEY = 'pool-wallet';
     const REWARDS = { bot: 50, online: 100 };
+    // ===== الليفلات: كل فوز ضد الروبوت أو أونلاين = 1 EXP، وكل 100 EXP = ليفل =====
+    const MAX_LEVEL = 100;
+    const XP_PER_LEVEL = 100;
+    const myLevel = () => Math.min(MAX_LEVEL, 1 + Math.floor(wallet.xp / XP_PER_LEVEL));
+    const xpText = () => (myLevel() === MAX_LEVEL ? 'MAX' : `${wallet.xp % XP_PER_LEVEL}/${XP_PER_LEVEL} EXP`);
+    // غلطة الروبوت في التصويب: صغيرة من الأول، وعند ليفل 100 مبيغلطش خالص
+    const levelError = (level) => 0.012 * (1 - (level - 1) / (MAX_LEVEL - 1)) ** 2;
+    const levelReward = (level) => 20 + level * 4;
     let wallet = loadWallet();
     let rewarded = false;
 
@@ -549,7 +578,8 @@
       // نشيل العصيان اللي مبقتش موجودة
       owned = owned.filter((id) => SKINS.some((item) => item.id === id));
       if (!owned.includes(skin)) skin = 'classic';
-      return { version: 2, coins: Number(saved?.coins) || 0, owned, skin, theme: saved?.theme, balls: saved?.balls };
+      return { version: 2, coins: Number(saved?.coins) || 0, owned, skin, theme: saved?.theme, balls: saved?.balls,
+        xp: Math.max(0, Math.floor(Number(saved?.xp)) || 0) };
     }
 
     function saveWallet() {
@@ -561,19 +591,27 @@
 
     const mySkin = () => SKINS.find((skin) => skin.id === wallet.skin) ?? SKINS[0];
 
-    // اللي معاه عصاية التنين (بالكود) معاه كوينز لا نهائية
+    // اللي معاه عصاية التنين معاه كوينز لا نهائية
     const isAdmin = () => wallet.owned.includes('dragon');
     const myCoins = () => (isAdmin() ? Infinity : wallet.coins);
     const coinsText = (amount) => (amount === Infinity ? '∞' : amount.toLocaleString('en'));
 
     // الفايز ياخد كوينز مرة واحدة في كل لعبة
     function checkReward() {
-      if (rewarded || !REWARDS[mode] || winner !== mySeat()) return;
+      const won = mode !== 'solo' && winner === mySeat(); // السولو تدريب بس من غير EXP
+      if (rewarded || !won) return;
       rewarded = true;
-      const prize = isAdmin() ? Infinity : REWARDS[mode];
+      const coins = mode === 'bot' ? levelReward(myLevel()) : REWARDS[mode] || 0;
+      const prize = coins && isAdmin() ? Infinity : coins;
       if (!isAdmin()) wallet.coins += prize;
+      wallet.xp++;
+      if (myLevel() === MAX_LEVEL && !wallet.owned.includes('dragon')) {
+        wallet.owned.push('dragon');
+        wallet.skin = 'dragon';
+      }
       saveWallet();
-      showMessage(`🏆 You win! +${coinsText(prize)} 🪙`);
+      renderLevels();
+      showMessage(`🏆 +1 EXP · Lv ${myLevel()} (${xpText()})${prize ? ` · +${coinsText(prize)} 🪙` : ''}`);
     }
 
     // ===== الأكواد: بنحفظ بصمة الكود مش الكود نفسه =====
@@ -605,9 +643,11 @@
     function lockDragon() {
       wallet.owned = ['classic'];
       wallet.skin = 'classic';
+      wallet.xp = 0;
       wallet.theme = wallet.balls = 'classic';
       setAuto(false);
       saveWallet();
+      renderLevels();
       return '🔒 All cues removed';
     }
 
@@ -648,7 +688,7 @@
         button.type = 'button';
         button.className = `${selected ? 'selected' : ''} ${skin.dragon ? 'dragon' : ''}`;
         button.disabled = !owned && (skin.price === null || myCoins() < skin.price);
-        button.innerHTML = `<span><b>${skin.name}</b><small>${skin.skill}</small></span><span class="price">${selected ? '✅' : owned ? 'Use' : skin.price === null ? '🔒 Admin code' : `${skin.price.toLocaleString('en')} 🪙`}</span>`;
+        button.innerHTML = `<span><b>${skin.name}</b><small>${skin.skill}</small></span><span class="price">${selected ? '✅' : owned ? 'Use' : skin.price === null ? '🔒 Reach level 100' : `${skin.price.toLocaleString('en')} 🪙`}</span>`;
         button.append(skinPreview(skin));
         button.addEventListener('click', () => chooseSkin(skin));
         return button;
@@ -814,7 +854,7 @@
         const length = distance(nearest) || 1;
         best = { nx: (nearest.x - cueBall.x) / length, ny: (nearest.y - cueBall.y) / length, speed: 11 };
       }
-      const angle = Math.atan2(best.ny, best.nx) + (Math.random() - 0.5) * 2 * botError;
+      const angle = Math.atan2(best.ny, best.nx) + (Math.random() - 0.5) * 2 * levelError(myLevel());
       const speed = Math.max(4, Math.min(best.speed, MAX_POWER));
       return { nx: Math.cos(angle), ny: Math.sin(angle), power: speed / MAX_POWER, score: best.score ?? 0 };
     }
@@ -2332,25 +2372,29 @@
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) { openInbox(); prepareRoom(); }
     });
-    // ===== مستويات الروبوت: كل ما يصعب يدي فلوس أكتر =====
-    const LEVELS = [
-      { name: '🙂 Easy', error: 0.09, reward: 20 },
-      { name: '😎 Normal', error: 0.035, reward: 50 },
-      { name: '🔥 Hard', error: 0.012, reward: 150 },
-      { name: '💀 Legend', error: 0.002, reward: 400 },
-    ];
-    document.getElementById('levelList').replaceChildren(...LEVELS.map((level) => {
+    // ===== مستويات الروبوت =====
+    function renderMyCard() {
+      const card = document.getElementById('myCard');
+      const name = profiles[0]?.name || 'Player 1';
+      setAvatar(card.querySelector('.avatar'), profiles[0]?.photo || '', 1);
+      card.querySelector('b').textContent = name;
+      card.querySelector('small').textContent = `Level ${myLevel()} · ${xpText()}`;
+      card.querySelector('progress').value = myLevel() === MAX_LEVEL ? XP_PER_LEVEL : wallet.xp % XP_PER_LEVEL;
+    }
+    document.getElementById('myCard').addEventListener('click', openProfile);
+
+    function renderLevels() {
+      renderMyCard();
       const button = document.createElement('button');
       button.type = 'button';
-      button.textContent = `${level.name} — win ${level.reward} 🪙`;
+      button.textContent = `▶ Level ${myLevel()} / ${MAX_LEVEL} · ${xpText()} — win ${levelReward(myLevel())} 🪙`;
       button.addEventListener('click', () => {
-        botError = level.error;
-        REWARDS.bot = level.reward;
         document.getElementById('levels').hidden = true;
         play('bot');
       });
-      return button;
-    }));
+      document.getElementById('levelList').replaceChildren(button);
+    }
+    renderLevels();
     document.getElementById('closeLevels').addEventListener('click', () => (document.getElementById('levels').hidden = true));
 
     // ===== احتفال الفوز وبعده نرجع اللوبي =====
@@ -2521,7 +2565,7 @@
 
     // ===== البحث في Openverse عن أصوات برخصة مشاع إبداعي =====
     const SEARCH_URL = 'https://api.openverse.org/v1/audio/';
-    const SONG_KEY = 'pool-song';
+    const SONG_KEY = 'pool-song-2';
     const finder = document.getElementById('finder');
     const searchStatus = (text) => (document.getElementById('searchStatus').textContent = text);
 
@@ -2636,6 +2680,7 @@
         localStorage.setItem(PROFILE_KEY, JSON.stringify(profiles));
       } catch { /* التخزين مقفول */ }
       showScores();
+      renderMyCard();
       sendProfile();
       closeProfile();
     });
@@ -2656,6 +2701,7 @@
 
     resize();
     reset();
+    unlockAudio(); // يحاول يشغل الموسيقى أول ما اللعبة تفتح
     renderShop();
     saveFriends();
     openInbox();   // عشان دعوات الأصحاب توصل

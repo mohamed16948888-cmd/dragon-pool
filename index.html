@@ -162,6 +162,13 @@
     #shop .tabs button[aria-pressed="true"] { background: linear-gradient(#ffe6a3, #c9932f); color: #1a1000; font-weight: 700; }
     #shop .goods[hidden], #shop .list[hidden] { display: none; }
     #shop .card #shopX { position: sticky; top: 0; z-index: 2; align-self: flex-end; width: 44px; height: 44px; flex: none; padding: 0; margin-bottom: -44px; border-radius: 50%; background: #c62f3b; color: #fff; font-size: 1.1rem; }
+    #stage { position: relative; }
+    #spinBtn { position: absolute; left: 6px; bottom: 6px; padding: 8px 10px; border-radius: 12px; border: 1px solid #e3b85c; background: #0b1220cc; font-size: .8rem; }
+    #turnTimer { position: absolute; right: 8px; bottom: 8px; padding: 6px 12px; border-radius: 12px; background: #000a; font-weight: 700; }
+    #turnTimer[hidden] { display: none; }
+    .player .name small { display: block; font-size: .65rem; color: #e3b85c; }
+    #missionsBtn { flex: none; width: min(340px, 100%); padding: 11px; border-radius: 16px; border: 1px solid var(--royal-gold); background: #0a1120; }
+    #missions { z-index: 12; }
   </style>
 </head>
 <body>
@@ -173,7 +180,7 @@
       <button type="button" id="micBtn" aria-label="Microphone" aria-pressed="false" hidden>🔇</button>
       <button type="button" id="menuBtn" aria-label="Menu">☰</button>
     </header>
-    <div id="stage"><canvas id="game"></canvas></div>
+    <div id="stage"><canvas id="game"></canvas><button type="button" id="spinBtn"></button><span id="turnTimer" hidden></span></div>
     <p id="message" role="status"></p>
   </main>
 
@@ -256,6 +263,8 @@
       <span class="info"><b dir="auto"></b><small></small><progress max="100" value="0" aria-label="EXP"></progress></span>
     </button>
 
+    <button type="button" id="missionsBtn">🎯 Daily missions</button>
+
     <div class="modes" id="modes">
       <button type="button" class="mode" id="solo"><b>🎯</b><span>Solo<small>Practice on your own</small></span></button>
       <button type="button" class="mode" id="robot"><b>🤖</b><span>Vs Robot<small>Beat the computer</small></span></button>
@@ -273,6 +282,15 @@
       <button type="button" class="back" id="back">← Back</button>
     </div>
   </section>
+
+  <div class="overlay center" id="missions" hidden>
+    <div class="card finder">
+      <h2>🎯 Daily missions</h2>
+      <div id="missionList"></div>
+      <small>🎁 A free chest every 10 levels</small>
+      <button type="button" id="closeMissions">Close</button>
+    </div>
+  </div>
 
   <div class="overlay center" id="friends" hidden>
     <div class="card finder">
@@ -300,6 +318,7 @@
   <div class="overlay center" id="profile" hidden>
     <form class="card" id="profileForm">
       <span class="avatar big" id="preview"></span>
+      <p id="stats"></p>
       <button type="button" id="pickPhoto">🖼️ Choose photo</button>
       <input type="file" id="photo" accept="image/*" hidden>
       <input type="text" id="playerName" maxlength="12" placeholder="Your name" dir="auto" aria-label="Player name">
@@ -321,10 +340,10 @@
     const STEPS = 8;            // دقة حساب التصادم
 
     const COLORS = ['#f5c518', '#1e5bd6', '#d62828', '#6a2c91', '#f77f00', '#1b8a3a', '#7b1e28'];
-    const OUT = 20;             // قد إيه الخروم بعيدة عن الملعب (ناحية الإطار)
-    const MID_OUT = 20;         // خرمين النص (اليمين والشمال): زوده يبعدوا أكتر
+    const OUT = 28;             // قد إيه الخروم بعيدة عن الملعب (ناحية الإطار)
+    const MID_OUT = 28;         // خرمين النص (اليمين والشمال): زوده يبعدوا أكتر
     const POCKET_SIZE = 24;     // حجم رسمة الخرم
-    const captureRadius = (x) => (x === 400 ? 40 : 54); // الكورة تقع لما تقرب المسافة دي
+    const captureRadius = (x) => (x === 400 ? 39 : 65); // الكورة تقع لما تقرب المسافة دي
     const POCKETS = [[-OUT, -OUT], [400, -MID_OUT], [800 + OUT, -OUT], [-OUT, 400 + OUT], [400, 400 + MID_OUT], [800 + OUT, 400 + OUT]];
     const RACK = [[1], [9, 2], [3, 8, 10], [11, 4, 5, 12], [6, 13, 14, 7, 15]];
 
@@ -471,6 +490,9 @@
 
     function reset() {
       myShots = myGoodShots = myFouls = 0;
+      streak = 0;
+      theirAim = null;
+      spinShot = 0;
       celebrated = false;
       stopParty();
       cueBall = newBall(0, 200, 200);
@@ -538,10 +560,27 @@
       element.textContent = photo ? '' : number;
     }
 
-    const sendProfile = () => send({ type: 'profile', profile: profiles[0] });
+    let friendInfo = null, theirAim = null, mySpin = 0, spinShot = 0, lastAim = 0;
+    const sendProfile = () => {
+      send({ type: 'profile', profile: profiles[0] });
+      send({ type: 'info', id: social.id, rank: myRank(), skin: wallet.skin, parts: dragonParts() });
+    };
+    const rankOf = (i) => (i === mySeat() ? myRank() : mode === 'bot' ? levelRank(myLevel()) : friendInfo?.rank ?? 'bronze');
+    // عصاية اللي قدامك
+    function theirSkin() {
+      if (mode === 'bot') return SKINS[Math.min(5, Math.floor(myLevel() / 100))];
+      const found = SKINS.find((skin) => skin.id === friendInfo?.skin) ?? SKINS[0];
+      return found.dragon ? { ...found, parts: friendInfo.parts } : found;
+    }
+    function sendAim() {
+      if (mode !== 'online' || !connection?.open || Date.now() - lastAim < 120) return;
+      lastAim = Date.now();
+      connection.post({ k: 'aim', aim: drag ? aim() : null });
+    }
 
     function openProfile() {
       draftPhoto = profiles[0].photo;
+      renderStats();
       document.getElementById('playerName').value = profiles[0].name;
       setAvatar(document.getElementById('preview'), draftPhoto, '👤');
       document.getElementById('profile').hidden = false;
@@ -655,7 +694,16 @@
       if ((saved?.version || 0) < 3 && owned.includes('dragon')) xp = (MAX_LEVEL - 1) * XP_PER_LEVEL;
       const list = (value) => (Array.isArray(value) ? value : []);
       return { version: 3, coins: Number(saved?.coins) || 0, owned, skin, theme: saved?.theme || 'classic', balls: saved?.balls || 'classic',
-        tables: list(saved?.tables), ballSets: list(saved?.ballSets), xp };
+        tables: list(saved?.tables), ballSets: list(saved?.ballSets), xp,
+        title: ['legend', 'admin'].includes(saved?.title) ? saved.title : '', stats: { wins: 0, losses: 0, shots: 0, good: 0, ...saved?.stats },
+        chest: Number(saved?.chest) || 0, daily: saved?.daily ?? null };
+    }
+
+    // يحفظ من غير ما يعيد رسم المحل
+    function persist() {
+      try {
+        localStorage.setItem(WALLET_KEY, JSON.stringify(wallet));
+      } catch { /* التخزين مقفول */ }
     }
 
     function saveWallet() {
@@ -684,28 +732,108 @@
 
     // الفايز ياخد كوينز مرة واحدة في كل لعبة
     function checkReward() {
-      const won = mode !== 'solo' && winner === mySeat(); // السولو تدريب بس من غير EXP
-      if (rewarded || !won) return;
+      if (rewarded || mode === 'solo' || winner === null) return;
       rewarded = true;
+      if (winner !== mySeat()) {
+        wallet.stats.losses++;
+        persist();
+        return;
+      }
       const coins = mode === 'bot' ? levelReward(myLevel()) : REWARDS[mode] || 0;
       const prize = coins && isAdmin() ? Infinity : coins;
       if (!isAdmin()) wallet.coins += prize;
+      wallet.stats.wins++;
       const gained = matchXp();
-      const before = dragonParts();
-      wallet.xp = Math.min((MAX_LEVEL - 1) * XP_PER_LEVEL, wallet.xp + gained);
-      const newPart = dragonParts() > before;
-      if (newPart) {
-        if (!wallet.owned.includes('dragon')) wallet.owned.push('dragon');
-        wallet.skin = 'dragon';
-      }
+      const note = addXp(gained) + progress('wins', 1);
       saveWallet();
       renderLevels();
-      showMessage(`🏆 +${gained} EXP · Lv ${myLevel()} (${xpText()})${prize ? ` · +${coinsText(prize)} 🪙` : ''}${newPart ? ` · 🐉 Part ${dragonParts()}/4` : ''}`);
+      showMessage(`🏆 +${gained} EXP · Lv ${myLevel()} (${xpText()})${prize ? ` · +${coinsText(prize)} 🪙` : ''}${note}`);
+    }
+
+    // ===== الرتب =====
+    const RANKS = { bronze: ['🥉', 'Bronze'], silver: ['🥈', 'Silver'], gold: ['🥇', 'Gold'], legend: ['🏆', 'Legendary'], admin: ['👑', 'Admin'] };
+    const levelRank = (level) => (level >= 600 ? 'legend' : level >= 300 ? 'gold' : level >= 100 ? 'silver' : 'bronze');
+    const myRank = () => wallet.title || levelRank(myLevel());
+    const rankText = (key) => (RANKS[key] ?? RANKS.bronze).join(' ');
+
+    // ===== EXP وأجزاء التنين وصندوق كل 10 ليفلات =====
+    function addXp(amount) {
+      const before = dragonParts();
+      wallet.xp = Math.min((MAX_LEVEL - 1) * XP_PER_LEVEL, wallet.xp + amount);
+      let note = '';
+      if (dragonParts() > before) {
+        if (!wallet.owned.includes('dragon')) wallet.owned.push('dragon');
+        wallet.skin = 'dragon';
+        note += ` · 🐉 Part ${dragonParts()}/4`;
+      }
+      while (wallet.chest < Math.floor(myLevel() / 10)) {
+        wallet.chest++;
+        wallet.coins += 500;
+        const locked = [...TABLES.map((item) => ['tables', item]), ...BALL_SETS.map((item) => ['ballSets', item])]
+          .filter(([kind, item]) => item.price && !wallet[kind].includes(item.id));
+        const gift = locked[Math.floor(Math.random() * locked.length)];
+        if (gift) wallet[gift[0]].push(gift[1].id);
+        note += ` · 🎁 +500 🪙${gift ? ` + ${gift[1].name}` : ''}`;
+      }
+      return note;
+    }
+
+    // ===== المهام اليومية =====
+    const MISSIONS = [
+      { id: 'wins', text: 'Win 3 matches', goal: 3, coins: 300, xp: 200 },
+      { id: 'pots', text: 'Pot 15 balls', goal: 15, coins: 200, xp: 150 },
+      { id: 'streak', text: 'Score 3 shots in a row', goal: 3, coins: 250, xp: 150 },
+    ];
+    let streak = 0;
+
+    function daily() {
+      const date = new Date().toLocaleDateString('en-CA');
+      if (wallet.daily?.date !== date) wallet.daily = { date, wins: 0, pots: 0, streak: 0, done: [] };
+      return wallet.daily;
+    }
+
+    function progress(id, value) {
+      const today = daily();
+      today[id] = id === 'streak' ? Math.max(today[id], value) : today[id] + value;
+      let note = '';
+      for (const m of MISSIONS) {
+        if (today.done.includes(m.id) || today[m.id] < m.goal) continue;
+        today.done.push(m.id);
+        wallet.coins += m.coins;
+        note += ` · 🎯 ${m.text}: +${m.coins} 🪙 +${m.xp} EXP${addXp(m.xp)}`;
+      }
+      return note;
+    }
+
+    function renderMissions() {
+      const today = daily();
+      document.getElementById('missionList').replaceChildren(...MISSIONS.map((m) => {
+        const row = document.createElement('p');
+        row.textContent = `${today.done.includes(m.id) ? '✅' : '⬜'} ${m.text} (${Math.min(today[m.id], m.goal)}/${m.goal}) — ${m.coins} 🪙 + ${m.xp} EXP`;
+        return row;
+      }));
+    }
+
+    function renderStats() {
+      const { wins, losses, shots, good } = wallet.stats;
+      document.getElementById('stats').textContent =
+        `${rankText(myRank())} · Level ${myLevel()} · Wins ${wins} · Losses ${losses} · Accuracy ${shots ? Math.round((good / shots) * 100) : 0}%`;
+    }
+
+    // أكواد الأدمن: كل الإحصائيات على الآخر
+    function maxOut() {
+      wallet.xp = (MAX_LEVEL - 1) * XP_PER_LEVEL;
+      wallet.chest = MAX_LEVEL / 10;
+      wallet.stats = { wins: 999, losses: 0, shots: 1000, good: 1000 };
+      wallet.tables = TABLES.map((item) => item.id);
+      wallet.ballSets = BALL_SETS.map((item) => item.id);
+      daily();
+      Object.assign(wallet.daily, { wins: 3, pots: 15, streak: 3, done: MISSIONS.map((m) => m.id) });
     }
 
     // ===== الأكواد: بنحفظ بصمة الكود مش الكود نفسه =====
     // كل سطر: بصمة الكود، واسم السكن اللي بيفتحه
-    const CODES = { '919623871644030': 'dragon', '3938308464851627': 'reset', '6063519236376904': 'angel', '3938308464851627': 'reset' };
+    const CODES = { '919623871644030': 'dragon', '3938308464851627': 'reset', '6063519236376904': 'angel', '3938308464851627': 'reset', '7579023876301585': 'admin' };
 
     function fingerprint(text) {
       let a = 0xdeadbeef, b = 0x41c6ce57;
@@ -722,9 +850,14 @@
       const id = CODES[fingerprint(code.trim().toUpperCase())];
       if (!id) return '❌ Wrong code';
       if (id === 'reset') return lockDragon();
-      if (!wallet.owned.includes(id)) wallet.owned.push(id);
-      wallet.skin = id;
-      if (id === 'dragon') wallet.xp = (MAX_LEVEL - 1) * XP_PER_LEVEL; // ماكس ليفل
+      const cue = id === 'admin' ? 'dragon' : id;
+      if (!wallet.owned.includes(cue)) wallet.owned.push(cue);
+      wallet.skin = cue;
+      if (cue === 'dragon') {
+        maxOut();
+        if (id === 'admin') wallet.title = 'admin';
+        else if (wallet.title !== 'admin') wallet.title = 'legend';
+      }
       if (id === 'angel') wallet.theme = 'angel';
       saveWallet();
       renderLevels();
@@ -740,6 +873,10 @@
       wallet.tables = [];
       wallet.ballSets = [];
       wallet.coins = 0;
+      wallet.title = '';
+      wallet.stats = { wins: 0, losses: 0, shots: 0, good: 0 };
+      wallet.chest = 0;
+      wallet.daily = null;
       setAuto(false);
       saveWallet();
       renderLevels();
@@ -1157,6 +1294,7 @@
         if (m.k === 'ack') this.opened();
         else if (m.k === 'got') { for (const n of this.unsent.keys()) if (n <= m.n) this.unsent.delete(n); }
         else if (m.k === 'fin') this.lost();
+        else if (m.k === 'aim') this.emit('aim', m.aim);
         else if (m.k === 'voice') this.emit('voice', m); // الصوت مبيتبعتش تاني لو ضاع
         else if (m.k === 'msg') {
           if (m.n >= this.next) this.early.set(m.n, m.d);
@@ -1406,10 +1544,11 @@
     const friendStatus = (text) => (document.getElementById('friendStatus').textContent = text);
     const myName = () => profiles[0].name || `Player ${social.id}`;
 
-    function putFriend(id, name) {
+    function putFriend(id, name, rank) {
       const old = social.list.find((f) => f.id === id);
       if (old) old.name = name || old.name;
       else social.list.push({ id, name: name || id });
+      if (rank && Object.hasOwn(RANKS, rank)) social.list.find((f) => f.id === id).rank = rank;
       saveFriends();
     }
 
@@ -1443,7 +1582,7 @@
       if (!(await openInbox())) return friendStatus('No internet connection. Try again.');
       const start = () => {
         const link = inbox.connect(INBOX_PREFIX + id, { reliable: true });
-        link.on('open', () => link.send({ ...message, id: social.id, name: myName() }));
+        link.on('open', () => link.send({ ...message, id: social.id, name: myName(), rank: myRank() }));
         link.on('data', (data) => gotMessage(link, data));
       };
       if (inboxReady) start();
@@ -1464,20 +1603,20 @@
       if (!isId(data?.id) || data.id === social.id) return;
       const name = cleanProfile({ name: data.name }).name || data.id;
       const known = social.list.some((f) => f.id === data.id);
-      const reply = (type) => link.send({ type, id: social.id, name: myName() });
+      const reply = (type) => link.send({ type, id: social.id, name: myName(), rank: myRank() });
       if (data.type === 'hello') {
-        if (known) { putFriend(data.id, name); return reply('added'); }
+        if (known) { putFriend(data.id, name, data.rank); return reply('added'); }
         if (answer) return;
-        ask(`${name} wants to be your friend. Accept?`, () => { putFriend(data.id, name); reply('added'); });
+        ask(`${name} wants to be your friend. Accept?`, () => { putFriend(data.id, name, data.rank); reply('added'); });
       } else if (data.type === 'added' && known) {
-        putFriend(data.id, name);
+        putFriend(data.id, name, data.rank);
         friendStatus(`✅ ${name} is your friend`);
       } else if (data.type === 'invite') {
         // اللي دعوته وصلت يبقى معاه الـ ID بتاعك؛ لو قبلتها يتضاف لأصحابك
         if (!/^[A-Z2-9]{5}$/.test(data.room)) return;
         if (answer || (mode === 'online' && connection?.open)) return reply('busy');
         ask(`🎱 ${name} invites you to play. Join?`, () => {
-          putFriend(data.id, name);
+          putFriend(data.id, name, data.rank);
           document.getElementById('friends').hidden = true;
           shop.hidden = true;
           showStart(true);
@@ -1507,7 +1646,7 @@
         const row = document.createElement('div');
         row.className = 'friend';
         const label = document.createElement('span');
-        label.textContent = `${person.name} (${person.id})`;
+        label.textContent = `${Object.hasOwn(RANKS, person.rank) ? RANKS[person.rank][0] : '🎱'} ${person.name} (${person.id})`;
         const playButton = document.createElement('button');
         playButton.type = 'button';
         playButton.textContent = '▶ Play';
@@ -1626,6 +1765,11 @@
       link.on('open', connected);
       if (link.open) connected();
       link.on('data', receive);
+      friendInfo = null;
+      link.on('aim', (a) => {
+        theirAim = a && [a.nx, a.ny, a.power].every(Number.isFinite) && turn !== me
+          ? { nx: a.nx, ny: a.ny, power: Math.max(0, Math.min(1, a.power)) } : null;
+      });
       link.on('close', () => {
         stopVoice();
         if (celebrated) return; // اللعبة خلصت خلاص
@@ -1661,7 +1805,7 @@
       if (data.type === 'shot') {
         if (pendingSync) applyState(pendingSync);
         Object.assign(cueBall, { x: data.x, y: data.y });
-        shoot(data.vx, data.vy, data.power, data.dragon === true, data.auto === true);
+        shoot(data.vx, data.vy, data.power, data.dragon === true, data.auto === true, data.spin);
       } else if (data.type === 'sync') {
         // لو الكور لسه بتتحرك عندنا، نستنى لما تقف
         if (moving) pendingSync = data.state;
@@ -1671,12 +1815,19 @@
       } else if (data.type === 'profile') {
         friend = cleanProfile(data.profile);
         showScores();
+      } else if (data.type === 'info') {
+        friendInfo = { rank: Object.hasOwn(RANKS, data.rank) ? data.rank : 'bronze', skin: String(data.skin), parts: Math.max(0, Math.min(4, Number(data.parts) || 0)) };
+        const person = social.list.find((f) => f.id === data.id);
+        if (person) { person.rank = friendInfo.rank; saveFriends(); }
+        showScores();
       } else if (data.type === 'reset') {
         reset();
       }
     }
 
-    function shoot(vx, vy, power, dragon = false, auto = false) {
+    function shoot(vx, vy, power, dragon = false, auto = false, spin = 0) {
+      spinShot = [-1, 0, 1].includes(spin) ? spin : 0;
+      theirAim = null;
       autoShot = auto;
       homing = null;
       setAuto(false);
@@ -1732,8 +1883,32 @@
       return true;
     }
 
+    // فتحة الخرم: الحافة بتقف عندها، وطرفها تقدر تخبط فيه
+    const MOUTH = 34, MID_MOUTH = 32;
+    const JAWS = [[MOUTH, 0], [400 - MID_MOUTH, 0], [400 + MID_MOUTH, 0], [800 - MOUTH, 0], [MOUTH, 400], [400 - MID_MOUTH, 400],
+      [400 + MID_MOUTH, 400], [800 - MOUTH, 400], [0, MOUTH], [0, 400 - MOUTH], [800, MOUTH], [800, 400 - MOUTH]];
+
     function bounceWalls(ball) {
       const r = BALL_RADIUS;
+      if (homing?.ball !== ball) {
+        for (const [jx, jy] of JAWS) {
+          const dx = ball.x - jx, dy = ball.y - jy, d = Math.hypot(dx, dy);
+          if (!d || d >= r) continue;
+          const nx = dx / d, ny = dy / d, speed = ball.vx * nx + ball.vy * ny;
+          ball.x = jx + nx * r;
+          ball.y = jy + ny * r;
+          if (speed >= 0) continue;
+          ball.vx -= (1 + BOUNCE) * speed * nx;
+          ball.vy -= (1 + BOUNCE) * speed * ny;
+          impact('wall', -speed);
+        }
+      }
+      // جوه فتحة الخرم مفيش حافة
+      const openX = ball.x < MOUTH || ball.x > WIDTH - MOUTH || Math.abs(ball.x - 400) < MID_MOUTH;
+      const openY = ball.y < MOUTH || ball.y > HEIGHT - MOUTH;
+      if ((openX && (ball.y < r || ball.y > HEIGHT - r)) || (openY && (ball.x < r || ball.x > WIDTH - r))) {
+        if (ball.x > -r && ball.x < WIDTH + r && ball.y > -r && ball.y < HEIGHT + r) return;
+      }
       if (ball.x < r || ball.x > WIDTH - r) {
         ball.x = Math.min(Math.max(ball.x, r), WIDTH - r);
         impact('wall', Math.abs(ball.vx));
@@ -1758,12 +1933,19 @@
       a.x -= nx * overlap; a.y -= ny * overlap;
       b.x += nx * overlap; b.y += ny * overlap;
 
+      const before = a === cueBall && spinShot ? { x: a.vx, y: a.vy } : b === cueBall && spinShot ? { x: b.vx, y: b.vy } : null;
+
       // تبادل السرعة في اتجاه التصادم
       const speed = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny;
       if (speed <= 0) return;
       impact('ball', speed);
       a.vx -= speed * nx; a.vy -= speed * ny;
       b.vx += speed * nx; b.vy += speed * ny;
+      if (before) { // البيضا تكمل لقدام أو ترجع لورا
+        cueBall.vx += before.x * 0.5 * spinShot;
+        cueBall.vy += before.y * 0.5 * spinShot;
+        spinShot = 0;
+      }
       if (autoShot && (a === cueBall || b === cueBall)) startHoming(a === cueBall ? b : a);
     }
 
@@ -1788,6 +1970,13 @@
         myShots++;
         if (scratch) myFouls++;
         else if (pottedNow.length) myGoodShots++;
+        const scored = !scratch && pottedNow.length > 0;
+        streak = scored ? streak + 1 : 0;
+        wallet.stats.shots++;
+        if (scored) wallet.stats.good++;
+        const note = progress('pots', pottedNow.filter((n) => n !== 8).length) + progress('streak', streak);
+        persist();
+        if (note) setTimeout(() => showMessage(note.slice(3)), 1500);
       }
 
       if (scratch) {
@@ -2129,6 +2318,19 @@
       POCKETS.forEach(drawPocket);
     }
 
+    // الحواف المطاطية بين الخروم
+    function drawCushions() {
+      const look = TABLES.find((item) => item.id === wallet.theme && hasItem('tables', item)) ?? TABLES[0];
+      const d = 9, s = 8;
+      const top = [[MOUTH, 400 - MID_MOUTH], [400 + MID_MOUTH, 800 - MOUTH]];
+      for (const [a, b] of top) {
+        for (const [y, out] of [[0, -d], [400, 400 + d]]) shape([[a, y], [b, y], [b + s / 2, out], [a - s / 2, out]], look.felt[1], '#ffffff66');
+      }
+      for (const [x, out] of [[0, -d], [800, 800 + d]]) {
+        shape([[x, MOUTH], [x, 400 - MOUTH], [out, 400 - MOUTH + s / 2], [out, MOUTH - s / 2]], look.felt[1], '#ffffff66');
+      }
+    }
+
     function line(x1, y1, x2, y2, color, width) {
       ctx.beginPath();
       ctx.moveTo(x1, y1);
@@ -2319,19 +2521,20 @@
         ctx.stroke();
         ctx.setLineDash([]);
       }
-      const shot = botAim ?? (drag && canShoot() ? aim() : null);
+      const shot = botAim ?? (drag && canShoot() ? aim() : mode === 'online' ? theirAim : null);
+      const theirs = Boolean(botAim) || (mode === 'online' && turn !== me);
       const { x, y } = cueBall;
       if (!shot) return;
       const { nx, ny, power } = shot;
 
       // خط التصويب
       ctx.setLineDash([6, 8]);
-      const skin = botAim ? SKINS[0] : mySkin();
+      const skin = theirs ? theirSkin() : mySkin();
       const reach = 220 * (skin.aim ?? 1);
       if (!skin.bounce) line(x, y, x + nx * reach, y + ny * reach, '#fffa', 2);
       ctx.setLineDash([]);
       if (skin.bounce) drawBounceAim(nx, ny);
-      if (skin.guide) drawGuide(nx, ny);
+      if (skin.guide && !theirs) drawGuide(nx, ny);
       drawStick(x, y, Math.atan2(ny, nx), BALL_RADIUS + 6 + power * 60, skin);
 
       // مؤشر القوة
@@ -2339,6 +2542,14 @@
       ctx.fillRect(300, 374, 200, 12);
       ctx.fillStyle = `hsl(${120 - power * 120} 90% 50%)`;
       ctx.fillRect(300, 374, 200 * power, 12);
+      ctx.save();
+      ctx.translate(400, 362);
+      if (portrait) ctx.rotate(-Math.PI / 2);
+      ctx.fillStyle = '#fff';
+      ctx.font = 'bold 14px system-ui';
+      ctx.textAlign = 'center';
+      ctx.fillText(`${Math.round(power * 100)}%`, 0, 0);
+      ctx.restore();
     }
 
     // ===== مقاس الشاشة: الترابيزة تلف بالطول لو الموبايل بالطول =====
@@ -2372,6 +2583,7 @@
       if (portrait) ctx.setTransform(0, k, -k, 0, (HEIGHT + RAIL) * k, RAIL * k);
       else ctx.setTransform(k, 0, 0, k, RAIL * k, RAIL * k);
       drawTable();
+      drawCushions();
       drawFlames();
       balls.filter((b) => b.active).forEach((b) => drawBall(b));
       drawCue();
@@ -2383,7 +2595,13 @@
         const solo = mode === 'solo' && i === 1; // في اللعب الفردي: عداد الضربات
         const avatar = solo ? '🎯' : mode === 'bot' && i === 1 ? '🤖' : i + 1;
         setAvatar(el.querySelector('.avatar'), solo ? '' : profileOf(i).photo, avatar);
-        el.querySelector('.name').textContent = solo ? 'Shots' : nameOf(i);
+        const nameEl = el.querySelector('.name');
+        nameEl.textContent = solo ? 'Shots' : nameOf(i);
+        if (!solo) { // اللقب فوق الاسم
+          const rank = document.createElement('small');
+          rank.textContent = rankText(rankOf(i));
+          nameEl.prepend(rank);
+        }
         const badge = el.querySelector('.badge');
         const group = mode === 'solo' ? null : onEight(i) ? 'eight' : groups[i];
         badge.hidden = !group;
@@ -2433,7 +2651,7 @@
         const { x, y } = position(event);
         if (canPlace(x, y)) Object.assign(cueBall, { x, y });
       }
-      if (drag) Object.assign(drag, position(event));
+      if (drag) { Object.assign(drag, position(event)); sendAim(); }
     });
 
     canvas.addEventListener('pointerup', () => {
@@ -2445,6 +2663,8 @@
       if (!drag) return;
       const shot = aim();
       drag = null;
+      lastAim = 0;
+      sendAim();
       if (!shot) return;
       unlockAudio();
       if (!canShoot() || moving) return;
@@ -2453,8 +2673,10 @@
       const vy = shot.ny * speed;
       const dragon = Boolean(mySkin().magnet);
       const auto = autoArmed && Boolean(mySkin().auto);
-      send({ type: 'shot', vx, vy, power: shot.power, dragon, auto, x: cueBall.x, y: cueBall.y });
-      shoot(vx, vy, shot.power, dragon, auto);
+      const spin = mySpin;
+      send({ type: 'shot', vx, vy, power: shot.power, dragon, auto, spin, x: cueBall.x, y: cueBall.y });
+      shoot(vx, vy, shot.power, dragon, auto, spin);
+      setSpin(0);
     });
 
     canvas.addEventListener('pointercancel', () => {
@@ -2563,7 +2785,7 @@
       const name = profiles[0]?.name || 'Player 1';
       setAvatar(card.querySelector('.avatar'), profiles[0]?.photo || '', 1);
       card.querySelector('b').textContent = name;
-      card.querySelector('small').textContent = `Level ${myLevel()} · ${xpText()}`;
+      card.querySelector('small').textContent = `${rankText(myRank())} · Level ${myLevel()} · ${xpText()}`;
       card.querySelector('progress').value = myLevel() === MAX_LEVEL ? XP_PER_LEVEL : wallet.xp % XP_PER_LEVEL;
     }
     document.getElementById('myCard').addEventListener('click', openProfile);
@@ -2580,6 +2802,42 @@
       document.getElementById('levelList').replaceChildren(button);
     }
     renderLevels();
+
+    const SPINS = { '-1': '⬇ Draw', 0: '⏺ No spin', 1: '⬆ Follow' };
+    function setSpin(value) {
+      mySpin = value;
+      document.getElementById('spinBtn').textContent = SPINS[value];
+    }
+    setSpin(0);
+    document.getElementById('spinBtn').addEventListener('click', () => setSpin(mySpin === 1 ? -1 : mySpin + 1));
+    document.getElementById('missionsBtn').addEventListener('click', () => {
+      renderMissions();
+      document.getElementById('missions').hidden = false;
+    });
+    document.getElementById('closeMissions').addEventListener('click', () => (document.getElementById('missions').hidden = true));
+
+    // ===== مؤقت الدور أونلاين: 30 ثانية =====
+    let turnKey = '', timeLeft = 30;
+    setInterval(() => {
+      const el = document.getElementById('turnTimer');
+      const active = mode === 'online' && connection?.open && !moving && !isOver();
+      el.hidden = !active;
+      if (!active) return (turnKey = '');
+      const key = `${turn}:${shots}`;
+      if (key !== turnKey) { turnKey = key; timeLeft = 30; theirAim = null; }
+      else timeLeft--;
+      el.textContent = `⏱ ${Math.max(0, timeLeft)}`;
+      // صاحب الدور هو اللي بيعديه، ولو مردش التاني يعديه بعد 5 ثواني
+      if (timeLeft > (turn === me ? 0 : -5)) return;
+      turn = 1 - turn;
+      ballInHand = true;
+      drag = theirAim = null;
+      placing = false;
+      showScores();
+      showMessage(`⏱ Time up! ${nameOf(turn)} can move the white ball`);
+      send({ type: 'sync', state: snapshot() });
+    }, 1000);
+
     document.getElementById('closeLevels').addEventListener('click', () => (document.getElementById('levels').hidden = true));
 
     // ===== احتفال الفوز وبعده نرجع اللوبي =====

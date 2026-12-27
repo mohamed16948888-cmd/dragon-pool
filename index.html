@@ -81,6 +81,10 @@
     .card .list button { flex-wrap: wrap; justify-content: space-between; gap: 4px; }
     .price { font-size: .85rem; }
     .list small { display: block; }
+    #ask { z-index: 30; }
+    .friend { display: flex; align-items: center; gap: 6px; }
+    .friend span { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: .85rem; }
+    .card .friend button { width: auto; flex: none; padding: 8px 10px; }
     .preview { width: 100%; height: auto; border-radius: 10px; background: #0d6039; }
     button.dragon .preview { background: radial-gradient(#173457, #090d16); }
     .badge { width: 16px; height: 16px; flex: none; border-radius: 50%; border: 1px solid #fff8; }
@@ -194,6 +198,7 @@
       <button type="button" class="mode" id="robot"><b>🤖</b><span>Vs Robot<small>Beat the computer</small></span></button>
       <button type="button" class="mode shop-card" id="shopStart"><b>🛒</b><span>Cue Shop<small class="coins"></small></span><img class="showcase" alt=""></button>
       <button type="button" class="mode" id="online"><b>🌐</b><span>Online<small>Play with a friend</small></span></button>
+      <button type="button" class="mode" id="friendsBtn"><b>👥</b><span>Friends<small>Add friends and invite them</small></span></button>
     </div>
 
     <div class="modes" id="room" hidden>
@@ -205,6 +210,29 @@
       <button type="button" class="back" id="back">← Back</button>
     </div>
   </section>
+
+  <div class="overlay center" id="friends" hidden>
+    <div class="card finder">
+      <h2>👥 Friends</h2>
+      <p>Your ID: <b id="myId" dir="ltr"></b></p>
+      <button type="button" id="shareGame">📤 Share game with friends</button>
+      <form class="redeem" id="addForm">
+        <input type="text" id="friendId" maxlength="6" placeholder="Friend ID" autocomplete="off" autocapitalize="characters" aria-label="Friend ID" dir="ltr">
+        <button type="submit" class="save">➕</button>
+      </form>
+      <p id="friendStatus" role="status"></p>
+      <div class="list" id="friendList"></div>
+      <button type="button" id="closeFriends">Close</button>
+    </div>
+  </div>
+
+  <div class="overlay center" id="ask" hidden>
+    <div class="card">
+      <p id="askText"></p>
+      <button type="button" class="save" id="askYes">✅ Yes</button>
+      <button type="button" id="askNo">No</button>
+    </div>
+  </div>
 
   <div class="overlay center" id="profile" hidden>
     <form class="card" id="profileForm">
@@ -785,9 +813,241 @@
       }, BOT_DELAY);
     }
 
-    // ===== اللعب أونلاين (PeerJS) =====
+    // ===== الأونلاين عن طريق سيرفر وسيط (MQTT) =====
+    // الموبايلين بيكلموا السيرفر بدل ما يكلموا بعض مباشرة، فبيشتغل على أي شبكة ومن أي مكان.
+    // بنبعت على سيرفرين مع بعض: لو واحد وقع التاني يكمل.
+    const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
+    const TOPIC = 'dragonpool/v1/';
+    const randomId = () => Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 6);
+
+    // أقل حاجة محتاجينها من بروتوكول MQTT
+    function mqttSocket(url, topic, onReady, onText) {
+      const encoder = new TextEncoder(), decoder = new TextDecoder();
+      let ws = null, ready = false, stopped = false, ping = null, retry = null, buffer = new Uint8Array(0);
+      const text = (value) => { const b = encoder.encode(value); return [b.length >> 8, b.length & 255, ...b]; };
+      function packet(type, head, body = new Uint8Array(0)) {
+        let length = head.length + body.length;
+        const size = [];
+        do { size.push((length % 128) | (length > 127 ? 128 : 0)); length = Math.floor(length / 128); } while (length);
+        const out = new Uint8Array(1 + size.length + head.length + body.length);
+        out.set([type, ...size, ...head]);
+        out.set(body, 1 + size.length + head.length);
+        ws.send(out);
+      }
+      function read(type, body) {
+        if (type === 0x20) packet(0x82, [0, 1, ...text(topic), 0]);
+        else if (type === 0x90) { ready = true; onReady(); }
+        else if ((type & 0xf0) === 0x30) onText(decoder.decode(body.subarray(2 + (body[0] << 8) + body[1])));
+      }
+      function receive(chunk) {
+        const all = new Uint8Array(buffer.length + chunk.length);
+        all.set(buffer);
+        all.set(chunk, buffer.length);
+        buffer = all;
+        for (;;) {
+          let length = 0, i = 1, scale = 1, byte = 128;
+          while (byte & 128) {
+            if (i >= buffer.length) return;
+            byte = buffer[i++];
+            length += (byte & 127) * scale;
+            scale *= 128;
+          }
+          if (buffer.length < i + length) return;
+          const type = buffer[0], body = buffer.subarray(i, i + length);
+          buffer = buffer.slice(i + length);
+          read(type, body);
+        }
+      }
+      function open() {
+        clearTimeout(retry);
+        if (stopped) return;
+        buffer = new Uint8Array(0);
+        const current = new WebSocket(url, 'mqtt');
+        ws = current;
+        current.binaryType = 'arraybuffer';
+        current.onopen = () => {
+          packet(0x10, [...text('MQTT'), 4, 2, 0, 30, ...text('dp' + randomId())]);
+          ping = setInterval(() => current.readyState === 1 && current.send(new Uint8Array([0xc0, 0])), 15000);
+        };
+        current.onmessage = (event) => ws === current && receive(new Uint8Array(event.data));
+        current.onclose = () => {
+          if (ws !== current) return;
+          ready = false;
+          clearInterval(ping);
+          retry = setTimeout(open, 1500);
+        };
+      }
+      open();
+      return {
+        get ready() { return ready; },
+        publish(to, value) { if (ready && ws.readyState === 1) packet(0x30, text(to), encoder.encode(value)); },
+        wake() { if (!stopped && ws.readyState > 1) open(); },
+        stop() { stopped = true; clearTimeout(retry); clearInterval(ping); ws.close(); },
+      };
+    }
+
+    class Emitter {
+      constructor() { this.handlers = {}; }
+      on(name, fn) { (this.handlers[name] ??= []).push(fn); }
+      off(name, fn) { this.handlers[name] = (this.handlers[name] ?? []).filter((f) => f !== fn); }
+      emit(name, value) { [...(this.handlers[name] ?? [])].forEach((fn) => fn(value)); }
+    }
+
+    // اتصال بين لاعبين: كل رسالة ليها رقم وبتتبعت تاني لحد ما توصل
+    class Link extends Emitter {
+      constructor(peer, remote, id) {
+        super();
+        Object.assign(this, { peer, remote, id, open: false, closed: false, sent: 0, next: 1, unsent: new Map(), early: new Map(), heard: Date.now() });
+        this.timer = setInterval(() => this.tick(), 1000);
+        this.ticks = 0;
+      }
+      post(message) { this.peer.publish(this.remote, { ...message, c: this.id }); }
+      tick() {
+        this.ticks++;
+        if (!this.open) {
+          if (Date.now() > this.giveUp) {
+            this.drop();
+            this.peer.emit('error', { type: 'peer-unavailable' });
+          } else this.post({ k: 'syn' });
+          return;
+        }
+        if (Date.now() - this.heard > 45000) return this.lost();
+        if (this.ticks % 3 === 0) this.post({ k: 'hb' });
+        for (const [n, item] of this.unsent) if (Date.now() - item.at > 2000) { item.at = Date.now(); this.post({ k: 'msg', n, d: item.d }); }
+      }
+      opened() {
+        if (this.open || this.closed) return;
+        this.open = true;
+        this.emit('open');
+      }
+      send(data) {
+        if (!this.open) return;
+        const n = ++this.sent;
+        this.unsent.set(n, { d: data, at: Date.now() });
+        this.post({ k: 'msg', n, d: data });
+      }
+      handle(m) {
+        this.heard = Date.now();
+        if (m.k === 'ack') this.opened();
+        else if (m.k === 'got') { for (const n of this.unsent.keys()) if (n <= m.n) this.unsent.delete(n); }
+        else if (m.k === 'fin') this.lost();
+        else if (m.k === 'msg') {
+          if (m.n >= this.next) this.early.set(m.n, m.d);
+          while (this.early.has(this.next)) {
+            const data = this.early.get(this.next);
+            this.early.delete(this.next++);
+            this.emit('data', data);
+          }
+          this.post({ k: 'got', n: this.next - 1 });
+        }
+      }
+      drop() {
+        this.open = false;
+        this.closed = true;
+        clearInterval(this.timer);
+      }
+      lost() {
+        if (this.closed) return;
+        this.drop();
+        this.emit('close');
+      }
+      close() {
+        if (this.closed) return;
+        this.post({ k: 'fin' });
+        this.drop();
+      }
+    }
+
+    // نفس شكل مكتبة PeerJS اللي باقي اللعبة متعود عليه
+    const livePeers = new Set();
+    class RelayPeer extends Emitter {
+      constructor(id) {
+        super();
+        Object.assign(this, { peer: id ?? 'x' + randomId(), claim: Boolean(id), nonce: randomId(), open: false, destroyed: false, disconnected: false, links: new Map(), claimTimer: null });
+        this.sockets = BROKERS.map((url) => mqttSocket(url, TOPIC + this.peer, () => this.ready(), (text) => this.receive(text)));
+        this.failTimer = setTimeout(() => !this.open && this.fail('network'), 12000);
+        livePeers.add(this);
+      }
+      publish(to, message) {
+        const text = JSON.stringify({ ...message, from: this.peer });
+        this.sockets.forEach((socket) => socket.publish(TOPIC + to, text));
+      }
+      ready() {
+        if (this.destroyed || this.open) return;
+        if (!this.claim) return this.opened();
+        // نتأكد إن الاسم مش محجوز
+        this.publish(this.peer, { k: 'probe', nonce: this.nonce });
+        const both = this.sockets.every((socket) => socket.ready);
+        clearTimeout(this.claimTimer);
+        this.claimTimer = setTimeout(() => this.opened(), both ? 900 : 2500);
+      }
+      opened() {
+        if (this.destroyed || this.open) return;
+        clearTimeout(this.failTimer);
+        clearTimeout(this.claimTimer);
+        this.open = true;
+        this.emit('open', this.peer);
+      }
+      fail(type) {
+        this.destroy();
+        this.emit('error', { type });
+      }
+      receive(text) {
+        if (this.destroyed) return;
+        let m;
+        try { m = JSON.parse(text); } catch { return; }
+        if (m.k === 'probe') {
+          if (m.nonce === this.nonce) return;
+          if (this.open) this.publish(this.peer, { k: 'taken', to: m.nonce });
+          else if (m.nonce < this.nonce) this.fail('unavailable-id');
+        } else if (m.k === 'taken') {
+          if (m.to === this.nonce && !this.open) this.fail('unavailable-id');
+        } else if (!this.open || typeof m.c !== 'string') {
+          return;
+        } else if (m.k === 'syn') {
+          let link = this.links.get(m.c);
+          if (!link) {
+            link = new Link(this, String(m.from), m.c);
+            this.links.set(m.c, link);
+            link.open = true;
+            link.post({ k: 'ack' });
+            link.open = false;
+            link.giveUp = Infinity;
+            this.emit('connection', link);
+            link.opened();
+          } else if (!link.closed) link.post({ k: 'ack' });
+        } else {
+          const link = this.links.get(m.c);
+          if (link && !link.closed) link.handle(m);
+        }
+      }
+      connect(id, options = {}) {
+        const link = new Link(this, id, randomId());
+        link.giveUp = Date.now() + (options.wait ?? 7000);
+        this.links.set(link.id, link);
+        link.post({ k: 'syn' });
+        return link;
+      }
+      reconnect() { this.sockets.forEach((socket) => socket.wake()); }
+      destroy() {
+        if (this.destroyed) return;
+        this.links.forEach((link) => link.close());
+        this.destroyed = true;
+        this.open = false;
+        clearTimeout(this.failTimer);
+        clearTimeout(this.claimTimer);
+        livePeers.delete(this);
+        // نستنى لحظة عشان رسالة الخروج تتبعت
+        setTimeout(() => this.sockets.forEach((socket) => socket.stop()), 200);
+      }
+    }
+    // لما ترجع للعبة بعد ما كنت في الواتساب مثلا، نوصل من تاني على طول
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) livePeers.forEach((peer) => peer.reconnect());
+    });
+
+    // ===== اللعب أونلاين  =====
     // صاحب الغرفة = اللاعب 1، واللي بينضم = اللاعب 2
-    const PEER_LIBRARY = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
     const ROOM_PREFIX = 'pool8-room-';
     let peer = null, connection = null, me = null, pendingSync = null;
 
@@ -798,26 +1058,14 @@
       return mode === 'solo' || turn === 0;
     };
 
-    // المكتبة بتتحمل بس لما تحتاج أونلاين
-    let peerLoading = null;
-    function loadPeer() {
-      if (window.Peer) return Promise.resolve();
-      peerLoading ??= new Promise((resolve, reject) => {
-        const script = document.createElement('script');
-        script.src = PEER_LIBRARY;
-        script.onload = resolve;
-        script.onerror = () => { script.remove(); peerLoading = null; reject(); };
-        document.head.append(script);
-      });
-      return peerLoading;
-    }
+    const loadPeer = () => (window.WebSocket ? Promise.resolve() : Promise.reject());
 
     let spare = null; // اتصال متجهز من قبل عشان الغرفة تظهر على طول
 
     function makePeer() {
       const letters = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
       const code = Array.from({ length: 5 }, () => letters[Math.floor(Math.random() * letters.length)]).join('');
-      const current = new Peer(ROOM_PREFIX + code);
+      const current = new RelayPeer(ROOM_PREFIX + code);
       current.on('error', (error) => {
         if (spare?.peer === current) spare = null;
         if (peer !== current) return;
@@ -870,6 +1118,8 @@
       netStatus(`Room code: ${item.code} - connecting...`);
       whenOpen(() => netStatus(`Room code: ${item.code} - send it to your friend and wait`));
       acceptPlayers(peer);
+      await new Promise((resolve) => whenOpen(resolve)); // الدعوة تتبعت بعد ما الغرفة تجهز
+      return item.code;
     }
 
     async function joinRoom() {
@@ -899,15 +1149,172 @@
       });
     }
 
+    // ===== الأصحاب: كل لاعب ليه ID ثابت، والدعوة بتوصل طول ما اللعبة مفتوحة =====
+    const FRIENDS_KEY = 'pool-friends';
+    const INBOX_PREFIX = 'pool8-user-';
+    const ID_LETTERS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+    const isId = (id) => typeof id === 'string' && /^[A-Z2-9]{6}$/.test(id);
+    const social = loadFriends();
+    let inbox = null;
+    let inboxReady = false;
+    let answer = null; // رد السؤال المفتوح
+
+    function loadFriends() {
+      let saved = null;
+      try {
+        saved = JSON.parse(localStorage.getItem(FRIENDS_KEY));
+      } catch { /* التخزين مقفول */ }
+      const id = isId(saved?.id) ? saved.id : Array.from({ length: 6 }, () => ID_LETTERS[Math.floor(Math.random() * ID_LETTERS.length)]).join('');
+      const list = (Array.isArray(saved?.list) ? saved.list : []).filter((f) => isId(f?.id));
+      return { id, list };
+    }
+
+    function saveFriends() {
+      try {
+        localStorage.setItem(FRIENDS_KEY, JSON.stringify(social));
+      } catch { /* التخزين مقفول */ }
+      renderFriends();
+    }
+
+    const friendStatus = (text) => (document.getElementById('friendStatus').textContent = text);
+    const myName = () => profiles[0].name || `Player ${social.id}`;
+
+    function putFriend(id, name) {
+      const old = social.list.find((f) => f.id === id);
+      if (old) old.name = name || old.name;
+      else social.list.push({ id, name: name || id });
+      saveFriends();
+    }
+
+    async function openInbox() {
+      try {
+        await loadPeer();
+      } catch {
+        return false;
+      }
+      if (inbox && !inbox.destroyed) {
+        if (inbox.disconnected) inbox.reconnect?.();
+        return true;
+      }
+      const current = new RelayPeer(INBOX_PREFIX + social.id);
+      inbox = current;
+      inboxReady = false;
+      current.on('open', () => (inboxReady = true));
+      current.on('error', (error) => {
+        if (error.type === 'peer-unavailable') {
+          const text = 'Your friend is offline. Ask them to open the game.';
+          friendStatus(text);
+          if (mode === 'online' && !connection?.open) netStatus(text);
+        }
+        else if (!current.open) { current.destroy(); if (inbox === current) inbox = null; }
+      });
+      current.on('connection', (link) => link.on('data', (data) => gotMessage(link, data)));
+      return true;
+    }
+
+    async function tell(id, message) {
+      if (!(await openInbox())) return friendStatus('No internet connection. Try again.');
+      const start = () => {
+        const link = inbox.connect(INBOX_PREFIX + id, { reliable: true });
+        link.on('open', () => link.send({ ...message, id: social.id, name: myName() }));
+        link.on('data', (data) => gotMessage(link, data));
+      };
+      if (inboxReady) start();
+      else inbox.on('open', start);
+    }
+
+    function ask(text, onYes, onNo = () => {}) {
+      document.getElementById('askText').textContent = text;
+      document.getElementById('ask').hidden = false;
+      answer = (yes) => {
+        document.getElementById('ask').hidden = true;
+        answer = null;
+        (yes ? onYes : onNo)();
+      };
+    }
+
+    function gotMessage(link, data) {
+      if (!isId(data?.id) || data.id === social.id) return;
+      const name = cleanProfile({ name: data.name }).name || data.id;
+      const known = social.list.some((f) => f.id === data.id);
+      const reply = (type) => link.send({ type, id: social.id, name: myName() });
+      if (data.type === 'hello') {
+        if (known) { putFriend(data.id, name); return reply('added'); }
+        if (answer) return;
+        ask(`${name} wants to be your friend. Accept?`, () => { putFriend(data.id, name); reply('added'); });
+      } else if (data.type === 'added' && known) {
+        putFriend(data.id, name);
+        friendStatus(`✅ ${name} is your friend`);
+      } else if (data.type === 'invite') {
+        // اللي دعوته وصلت يبقى معاه الـ ID بتاعك؛ لو قبلتها يتضاف لأصحابك
+        if (!/^[A-Z2-9]{5}$/.test(data.room)) return;
+        if (answer || (mode === 'online' && connection?.open)) return reply('busy');
+        ask(`🎱 ${name} invites you to play. Join?`, () => {
+          putFriend(data.id, name);
+          document.getElementById('friends').hidden = true;
+          shop.hidden = true;
+          showStart(true);
+          document.getElementById('code').value = data.room;
+          joinRoom();
+        }, () => reply('declined'));
+      } else if (data.type === 'declined' && known) {
+        netStatus(`${name} said no`);
+      } else if (data.type === 'busy' && known) {
+        netStatus(`${name} is busy in another game`);
+      }
+    }
+
+    async function invite(person) {
+      document.getElementById('friends').hidden = true;
+      showStart(true);
+      const room = await createRoom();
+      if (!room) return;
+      netStatus(`Inviting ${person.name}... keep this screen open`);
+      tell(person.id, { type: 'invite', room });
+    }
+
+    function renderFriends() {
+      document.getElementById('myId').textContent = social.id;
+      const list = document.getElementById('friendList');
+      list.replaceChildren(...social.list.map((person) => {
+        const row = document.createElement('div');
+        row.className = 'friend';
+        const label = document.createElement('span');
+        label.textContent = `${person.name} (${person.id})`;
+        const playButton = document.createElement('button');
+        playButton.type = 'button';
+        playButton.textContent = '▶ Play';
+        playButton.addEventListener('click', () => invite(person));
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.textContent = '✖';
+        remove.setAttribute('aria-label', `Remove ${person.name}`);
+        remove.addEventListener('click', () => {
+          social.list = social.list.filter((f) => f !== person);
+          saveFriends();
+        });
+        row.append(label, playButton, remove);
+        return row;
+      }));
+    }
+
+    function addFriend(id) {
+      if (!isId(id)) return friendStatus('Enter the 6-character ID');
+      if (id === social.id) return friendStatus("That's your own ID");
+      putFriend(id);
+      friendStatus('Added. Waiting for your friend to accept...');
+      tell(id, { type: 'hello' });
+    }
+
     // ===== لاعب عشوائي: أماكن انتظار ثابتة من غير سيرفر خاص =====
     const RANDOM_PREFIX = 'pool8-random-';
-    const RANDOM_SLOTS = 5;
+    const RANDOM_SLOTS = 2;
     let searchId = 0;
 
     // يحاول يدخل عند لاعب مستني، ويرجع null لو المكان فاضي أو مشغول
     function tryJoin(guest, slot) {
       return new Promise((resolve) => {
-        const link = guest.connect(RANDOM_PREFIX + slot, { reliable: true });
+        const link = guest.connect(RANDOM_PREFIX + slot, { wait: 1800 });
         let done = false;
         const finish = (result) => {
           if (done) return;
@@ -927,7 +1334,7 @@
     // يفتح اتصال، ويرجع null لو الاسم محجوز
     function openPeer(id) {
       return new Promise((resolve) => {
-        const current = new Peer(id);
+        const current = new RelayPeer(id);
         current.on('open', () => resolve(current));
         current.on('error', () => {
           if (!current.open) resolve(null);
@@ -1790,6 +2197,36 @@
     });
     document.getElementById('closeShop').addEventListener('click', () => (shop.hidden = true));
     document.getElementById('join').addEventListener('click', joinRoom);
+    // يدخل لوحده أول ما الكود يكمل ٥ حروف
+    document.getElementById('code').addEventListener('input', (event) => {
+      if (event.target.value.trim().length === 5) joinRoom();
+    });
+    document.getElementById('friendsBtn').addEventListener('click', () => {
+      friendStatus('');
+      renderFriends();
+      document.getElementById('friends').hidden = false;
+      openInbox();
+    });
+    document.getElementById('closeFriends').addEventListener('click', () => (document.getElementById('friends').hidden = true));
+    document.getElementById('addForm').addEventListener('submit', (event) => {
+      event.preventDefault();
+      const input = document.getElementById('friendId');
+      addFriend(input.value.trim().toUpperCase());
+      input.value = '';
+    });
+    document.getElementById('askYes').addEventListener('click', () => answer?.(true));
+    document.getElementById('askNo').addEventListener('click', () => answer?.(false));
+    document.getElementById('shareGame').addEventListener('click', async () => {
+      const url = location.protocol === 'https:' ? location.href.split(/[?#]/)[0] : 'https://mohamed16948888-cmd.github.io/dragon-pool/';
+      try {
+        if (navigator.share) await navigator.share({ title: 'Dragon Pool', text: `Play Dragon Pool with me! My ID: ${social.id}`, url });
+        else { await navigator.clipboard.writeText(url); friendStatus('Link copied'); }
+      } catch { friendStatus(url); }
+    });
+    // لما ترجع للعبة، نتأكد إن الاتصال لسه شغال
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) { openInbox(); prepareRoom(); }
+    });
     document.getElementById('mute').addEventListener('click', (event) => {
       muted = !muted;
       song.muted = muted;
@@ -1948,7 +2385,9 @@
     resize();
     reset();
     renderShop();
-    loadPeer().catch(() => {}); // نحمل مكتبة الأونلاين بدري
+    saveFriends();
+    openInbox();   // عشان دعوات الأصحاب توصل
+    prepareRoom(); // الغرفة تبقى جاهزة من أول ما اللعبة تفتح
     requestAnimationFrame(loop);
 
     // يخلي التطبيق يفتح من غير نت (بيشتغل على https بس)

@@ -177,6 +177,57 @@
     #skills .card > * { flex-shrink: 0; }
     #skills .goods button { padding: 8px; border-radius: 12px; border: 1px solid #27445f; background: #0a1120; display: flex; flex-direction: column; gap: 4px; }
     #skills .goods button[aria-pressed="true"] { border-color: #3fd8ff; background: #0d3b56; box-shadow: 0 0 10px #3fd8ff88; }
+    #replayBtn { position: absolute; right: 6px; top: 6px; padding: 8px 10px; border-radius: 12px; background: #0b1220cc; border: 1px solid #e3b85c; font-size: .8rem; }
+    #emotes { position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%); display: flex; gap: 4px; white-space: nowrap; }
+    #emotes button { padding: 6px 8px; border-radius: 10px; background: #0b1220cc; border: 1px solid #3fd8ff; font-size: .8rem; }
+    #replayBtn[hidden], #emotes[hidden] { display: none; }
+    #more { z-index: 12; }
+    #more .card { overflow-y: auto; }
+    #more .card > * { flex-shrink: 0; }
+    #chalList { display: flex; gap: 6px; }
+    #backupText { width: 100%; user-select: text; }
+    /* شكل شيك للإضافات */
+    #more { backdrop-filter: blur(6px); }
+    #more .card { gap: 10px; border: 1px solid #e3b85c; border-radius: 24px; background: linear-gradient(160deg, #1b2b4a, #070c17 70%); box-shadow: 0 0 30px #e3b85c33; }
+    #more h2 { color: #ffe6a3; letter-spacing: 1px; }
+    #moreNote { padding: 8px 14px; border-radius: 999px; background: #ffffff10; color: #ffe6a3; font-size: .85rem; }
+    #more .card button { width: 100%; padding: 13px; border-radius: 16px; border: 1px solid #ffffff22; color: #fff; font-weight: 700; box-shadow: 0 4px 12px #0006; }
+    #more .card button:active { transform: scale(.96); }
+    #tourBtn { background: linear-gradient(135deg, #b8860b, #6b4300); }
+    #wheelBtn { background: linear-gradient(135deg, #8b2fc9, #41106b); }
+    #backupBtn { background: linear-gradient(135deg, #1479c9, #0a3566); }
+    #restoreBtn { background: linear-gradient(135deg, #148a5a, #07402a); }
+    #closeMore { background: #ffffff12; }
+    #chalList { width: 100%; }
+    #more .card #chalList button { flex: 1; min-width: 0; padding: 12px 0; font-size: .8rem; background: linear-gradient(#22406b, #0d1c33); border-color: #4fe0ff66; }
+    #backupText { padding: 10px; border-radius: 14px; border: 1px dashed #4fe0ff66; background: #00000055; color: #bfefff; font-size: .7rem; resize: none; }
+    #replayBtn, #emotes button, #spinBtn, #orcaBtn, #turnTimer { backdrop-filter: blur(4px); box-shadow: 0 3px 10px #0008; border-radius: 999px; color: #fff; }
+    #moreBtn { background: linear-gradient(135deg, #3b2a6b, #101a33) !important; font-weight: 700; }
+    .panel { z-index: 14; backdrop-filter: blur(6px); }
+    .panel .card { gap: 10px; overflow-y: auto; border: 1px solid #e3b85c; border-radius: 24px; background: linear-gradient(160deg, #1b2b4a, #070c17 70%); }
+    .panel .card > * { flex-shrink: 0; }
+    .panel .card button { width: 100%; padding: 12px; border-radius: 16px; border: 1px solid #4fe0ff55; background: #0d1c33; color: #fff; font-weight: 700; }
+    #settingList { width: 100%; display: grid; gap: 8px; }
+    #hubBtn { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 8px); left: 10px; width: 46px; height: 46px; border-radius: 14px; border: 1px solid #e3b85c; background: #0a1120; color: #fff; font-size: 1.4rem; z-index: 2; }
+    #hub { z-index: 11; }
+    #hub .card #moreBtn { background: #0d1c33 !important; }
+    .hero, #shop .showcase { display: none !important; } /* صورة التنين اللي فوق */
+    #intro { position: fixed; inset: 0; z-index: 30; pointer-events: auto; touch-action: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: radial-gradient(#0b4f8acc, #020a14ee); color: #fff; animation: introFade 3.2s forwards; }
+    #intro[hidden] { display: none; }
+    #intro span { font-size: 6rem; animation: introJump 1.4s cubic-bezier(.2,.8,.3,1.2); }
+    #intro b { font-size: 2.4rem; letter-spacing: 6px; color: #ffe6a3; text-shadow: 0 0 20px #e3b85c; }
+    #intro strong { font-size: 1.4rem; text-shadow: 0 0 12px #3fd8ff; }
+    @keyframes introJump { from { transform: translateY(60vh) rotate(-40deg) scale(.4); } to { transform: none; } }
+    @keyframes introFade { 0% { opacity: 0; } 10%, 80% { opacity: 1; } 100% { opacity: 0; } }
+    #adminList { width: 100%; display: grid; gap: 8px; }
+    #adminBtn[hidden], #toolsBtn[hidden], #photoBtn[hidden], #sandboxBtn[hidden], #studioBtn[hidden], #historyBtn[hidden], #moveBtn[hidden] { display: none !important; }
+    #moveBtn { position: absolute; left: 50%; top: 6px; transform: translateX(-50%); padding: 8px 12px; border-radius: 999px; border: 1px solid #e3b85c; background: #0b1220cc; color: #fff; }
+    #moveBtn[aria-pressed="true"] { background: #b8860b; }
+    #studio input[type="color"] { width: 90px; height: 40px; margin-inline-start: 10px; border: 0; background: none; }
+    #photoBtn { position: absolute; right: 6px; top: 50px; padding: 8px 10px; border-radius: 999px; border: 1px solid #e3b85c; background: #0b1220cc; }
+    #tools label { width: 100%; font-size: .85rem; }
+    #tools input:not([type]), #tools select { padding: 8px; border-radius: 10px; border: 1px solid #4fe0ff55; background: #0006; color: #fff; max-width: 60%; }
+    #tools input[type="range"], #tools input[type="file"] { width: 100%; }
   </style>
 </head>
 <body>
@@ -188,7 +239,7 @@
       <button type="button" id="micBtn" aria-label="Microphone" aria-pressed="false" hidden>🔇</button>
       <button type="button" id="menuBtn" aria-label="Menu">☰</button>
     </header>
-    <div id="stage"><canvas id="game"></canvas><button type="button" id="spinBtn"></button><button type="button" id="orcaBtn" hidden>🐋 Skills</button><span id="turnTimer" hidden></span></div>
+    <div id="stage"><canvas id="game"></canvas><button type="button" id="spinBtn"></button><button type="button" id="photoBtn" hidden>📸</button><button type="button" id="moveBtn" hidden>✋ Move balls</button><button type="button" id="replayBtn" hidden>🔁 Replay</button><div id="emotes" hidden></div><button type="button" id="orcaBtn" hidden>🐋 Skills</button><span id="turnTimer" hidden></span></div>
     <p id="message" role="status"></p>
   </main>
 
@@ -196,6 +247,8 @@
     <aside class="menu">
       <h2>Menu <button type="button" id="close" aria-label="Close">✕</button></h2>
       <button type="button" id="autoBtn" aria-pressed="false" hidden>🐉 Auto pot</button>
+      <button type="button" id="shareBtn" aria-pressed="false">👀 Show my table to friend</button>
+      <button type="button" id="acceptBtn" aria-pressed="false">🙈 See friend’s table: Off</button>
       <button type="button" id="themeBtn" aria-pressed="false" hidden>✨ Royal table</button>
       <button type="button" id="ballsBtn" aria-pressed="false" hidden>🔮 Royal balls</button>
       <button type="button" id="crystalBtn" aria-pressed="false" hidden>💎 Crystal balls</button>
@@ -274,8 +327,8 @@
       <span class="info"><b dir="auto"></b><small></small><progress max="100" value="0" aria-label="EXP"></progress></span>
     </button>
 
+    <button type="button" id="hubBtn" aria-label="Menu">☰</button>
     <button type="button" id="invBtn">🎒 Inventory</button>
-    <button type="button" id="missionsBtn">🎯 Daily missions</button>
 
     <div class="modes" id="modes">
       <button type="button" class="mode" id="solo"><b>🎯</b><span>Solo<small>Practice on your own</small></span></button>
@@ -312,6 +365,76 @@
       <button type="button" id="langSkills">🌐</button>
       <div id="skillList" class="goods"></div>
     </div>
+  </div>
+
+  <div class="overlay center" id="more" hidden>
+    <div class="card finder">
+      <h2>🎮 More</h2>
+      <p id="moreNote"></p>
+      <button type="button" id="tourBtn">🏆 Tournament (4 rounds)</button>
+      <div id="chalList"></div>
+      <button type="button" id="wheelBtn">🎡 Daily wheel</button>
+      <button type="button" id="backupBtn">💾 Backup</button>
+      <textarea id="backupText" rows="3" placeholder="Backup code"></textarea>
+      <button type="button" id="restoreBtn">♻️ Restore</button>
+      <button type="button" id="closeMore">Close</button>
+    </div>
+  </div>
+
+  <div class="overlay center panel" id="hub" hidden>
+    <div class="card finder"><h2>☰ Menu</h2>
+      <button type="button" id="adminBtn" hidden>👑 Admin panel</button>
+      <button type="button" id="toolsBtn" hidden>🛠 Admin tools</button>
+      <button type="button" id="sandboxBtn">🧪 Sandbox</button>
+      <button type="button" id="studioBtn">🎨 Table studio</button>
+      <button type="button" id="historyBtn">📊 Match history</button>
+      <button type="button" id="newsBtn">✨ What’s new</button>
+      <button type="button" id="settingsBtn">⚙️ Settings</button>
+      <button type="button" id="achBtn">🏅 Achievements</button>
+      <button type="button" id="moreBtn">🎮 More</button>
+      <button type="button" id="missionsBtn">🎯 Daily missions</button>
+      <button type="button" id="closeHub">Close</button></div>
+  </div>
+  <div class="overlay center panel" id="settings" hidden>
+    <div class="card finder"><h2>⚙️ Settings</h2><div id="settingList"></div><button type="button" id="closeSettings">Close</button></div>
+  </div>
+  <div class="overlay center panel" id="ach" hidden>
+    <div class="card finder"><h2>🏅 Achievements</h2><div id="achList"></div><button type="button" id="closeAch">Close</button></div>
+  </div>
+  <div class="overlay center panel" id="news" hidden>
+    <div class="card finder"><h2>✨ What’s new</h2>
+      <p>⭐ 1000 levels, ranks and titles<br>🛒 New tables and balls, 🎒 Inventory<br>🏆 Tournament, 🧩 challenges, 🎡 daily wheel<br>🎯 Daily missions, 🏅 achievements<br>🔁 Replay, emotes, 🌐 Arabic</p>
+      <button type="button" id="closeNews">Close</button></div>
+  </div>
+  <div id="intro" hidden><span>🐋</span><b>👑 ADMIN</b><strong id="introName" dir="auto"></strong></div>
+  <div class="overlay center panel" id="admin" hidden>
+    <div class="card finder"><h2>👑 Admin panel</h2><p id="adminNote"></p><div id="adminList"></div><button type="button" id="adminClose">Close</button></div>
+  </div>
+  <div class="overlay center panel" id="studio" hidden>
+    <div class="card finder"><h2>🎨 Table studio</h2>
+      <label>Felt <input type="color" id="feltColor" value="#20a864"></label>
+      <label>Wood <input type="color" id="woodColor" value="#a5622b"></label>
+      <label>Marks <input type="color" id="markColor" value="#f3dfb0"></label>
+      <button type="button" id="saveStudio">Save</button><button type="button" id="studioClose">Close</button></div>
+  </div>
+  <div class="overlay center panel" id="history" hidden>
+    <div class="card finder"><h2>📊 Match history</h2><div id="historyList"></div><button type="button" id="historyClose">Close</button></div>
+  </div>
+  <div class="overlay center panel" id="tools" hidden>
+    <div class="card finder"><h2>🛠 Admin tools</h2><p id="toolsNote"></p>
+      <label>🌈 Title <input id="tagText" maxlength="14"> <input type="color" id="tagColor" value="#ff4a3a"></label>
+      <label>✨ Intro icon <input id="introIcon" maxlength="4" value="🐋"></label>
+      <label>Intro text <input id="introTitle" maxlength="20" value="👑 ADMIN"> <input type="color" id="introColor" value="#ffe6a3"></label>
+      <label>🎵 Intro sound <input type="file" id="introFile" accept="audio/*"></label>
+      <label>🤖 Robot <select id="botPick"></select></label>
+      <label>⚡ Speed <input type="range" id="speedRange" min="0.6" max="1.6" step="0.1" value="1"></label>
+      <label>Slide <input type="range" id="frictionRange" min="0.97" max="0.996" step="0.001" value="0.985"></label>
+      <label>Pocket size <input type="range" id="pocketRange" min="-6" max="16" step="2" value="0"></label>
+      <small>Robot, speed, slide and pockets: offline only</small>
+      <button type="button" id="toolsSave">Save</button><button type="button" id="toolsReset">Default</button><button type="button" id="toolsClose">Close</button></div>
+  </div>
+  <div class="overlay center panel" id="guide" hidden>
+    <div class="card finder"><p id="guideText" dir="rtl"></p><small id="guideEn"></small><button type="button" id="guideNext">Next</button></div>
   </div>
 
   <div class="overlay center" id="friends" hidden>
@@ -583,7 +706,15 @@
       element.textContent = photo ? '' : number;
     }
 
-    let friendInfo = null, theirAim = null, mySpin = 0, spinShot = 0, lastAim = 0;
+    let friendInfo = null, theirAim = null, mySpin = 0, spinShot = 0, lastAim = 0, shown = null, offered = null;
+    let tour = null, challenge = null, friendTag = null, frames = [], replayAt = null;
+    const prefs = (() => { try { return JSON.parse(localStorage.getItem('pool-prefs')) || {}; } catch { return {}; } })();
+    const tune = (key, normal) => {
+      const value = prefs.phys?.[key];
+      const allowed = mode !== 'online' && tour === null && !challenge && canAdmin();
+      return allowed && value !== undefined && value !== '' ? Number(value) : normal;
+    };
+    const buzz = (ms) => { if (!prefs.nobuzz) globalThis.navigator?.vibrate?.(ms); };
     // ===== مهارات الأوركا (ضد الروبوت وسولو بس) =====
     const ORCA_SKILLS = [
       ['tsunami', '🌊 Tsunami', 'ضربة أقوى بكتير', '🌊 تسونامي', 'Much stronger shot'], ['bite', '🦈 Orca Bite', 'البيضا تاكل أول كورة تلمسها', '🦈 عضة الأوركا', 'Cue ball eats the first ball it touches'],
@@ -599,6 +730,7 @@
     let fx = new Set(), firstHit = false;
     const sendProfile = () => {
       send({ type: 'profile', profile: profiles[0] });
+      if (wallet.share) sendLook();
       send({ type: 'info', id: social.id, rank: myRank(), skin: wallet.skin, parts: dragonParts() });
     };
     const rankOf = (i) => (i === mySeat() ? myRank() : mode === 'bot' ? levelRank(myLevel()) : friendInfo?.rank ?? 'bronze');
@@ -742,7 +874,7 @@
       return { version: 3, coins: Number(saved?.coins) || 0, owned, skin, theme: saved?.theme || 'classic', balls: saved?.balls || 'classic',
         tables: list(saved?.tables), ballSets: list(saved?.ballSets), xp,
         title: ['legend', 'admin'].includes(saved?.title) ? saved.title : '', stats: { wins: 0, losses: 0, shots: 0, good: 0, ...saved?.stats },
-        chest: Number(saved?.chest) || 0, pick: saved?.pick, prevTheme: saved?.prevTheme, prevBalls: saved?.prevBalls, daily: saved?.daily ?? null };
+        chest: Number(saved?.chest) || 0, cups: Number(saved?.cups) || 0, solved: list(saved?.solved), wheel: saved?.wheel, custom: saved?.custom, history: list(saved?.history), share: saved?.share === true, accept: saved?.accept === true, pick: saved?.pick, prevTheme: saved?.prevTheme, prevBalls: saved?.prevBalls, daily: saved?.daily ?? null };
     }
 
     // يحفظ من غير ما يعيد رسم المحل
@@ -753,6 +885,7 @@
     }
 
     function saveWallet() {
+      if (wallet.share) sendLook();
       try {
         localStorage.setItem(WALLET_KEY, JSON.stringify(wallet));
       } catch { /* التخزين مقفول */ }
@@ -780,7 +913,10 @@
     function checkReward() {
       if (rewarded || mode === 'solo' || winner === null) return;
       rewarded = true;
+      if (tour !== null && mode === 'bot') setTimeout(nextRound, 3000, winner === mySeat());
+      wallet.history = [{ date: new Date().toLocaleDateString('en-CA'), vs: nameOf(1 - mySeat()), won: winner === mySeat() }, ...wallet.history].slice(0, 20);
       if (winner !== mySeat()) {
+        wallet.stats.run = 0;
         wallet.stats.losses++;
         persist();
         return;
@@ -789,6 +925,8 @@
       const prize = coins && isAdmin() ? Infinity : coins;
       if (!isAdmin()) wallet.coins += prize;
       wallet.stats.wins++;
+      wallet.stats.run = (wallet.stats.run || 0) + 1;
+      wallet.stats.best = Math.max(wallet.stats.best || 0, wallet.stats.run);
       const gained = matchXp() * (mySkin().xp2 ? 2 : 1);
       const note = addXp(gained) + progress('wins', 1);
       saveWallet();
@@ -933,6 +1071,9 @@
       armed.clear();
       wallet.stats = { wins: 0, losses: 0, shots: 0, good: 0 };
       wallet.chest = 0;
+      wallet.cups = 0;
+      wallet.solved = [];
+      wallet.history = [];
       wallet.daily = null;
       setAuto(false);
       saveWallet();
@@ -1238,7 +1379,7 @@
         const length = distance(nearest) || 1;
         best = { nx: (nearest.x - cueBall.x) / length, ny: (nearest.y - cueBall.y) / length, speed: 11 };
       }
-      const angle = Math.atan2(best.ny, best.nx) + (Math.random() - 0.5) * 2 * levelError(myLevel());
+      const angle = Math.atan2(best.ny, best.nx) + (Math.random() - 0.5) * 2 * tune('bot', tour === null ? levelError(myLevel()) : [0.02, 0.012, 0.006, 0.001][tour]);
       const speed = Math.max(4, Math.min(best.speed, MAX_POWER));
       return { nx: Math.cos(angle), ny: Math.sin(angle), power: speed / MAX_POWER, score: best.score ?? 0 };
     }
@@ -1860,6 +2001,7 @@
       if (link.open) connected();
       link.on('data', receive);
       friendInfo = null;
+      shown = offered = null;
       link.on('aim', (a) => {
         theirAim = a && [a.nx, a.ny, a.power].every(Number.isFinite) && turn !== me
           ? { nx: a.nx, ny: a.ny, power: Math.max(0, Math.min(1, a.power)) } : null;
@@ -1910,6 +2052,19 @@
       } else if (data.type === 'profile') {
         friend = cleanProfile(data.profile);
         showScores();
+      } else if (data.type === 'intro') {
+        friendTag = data.tag && isColor(data.tag.color) ? { text: String(data.tag.text).slice(0, 14), color: data.tag.color } : null;
+        showScores();
+        showIntro(nameOf(1 - mySeat()), data.look, false);
+      } else if (data.type === 'emote') {
+        if (EMOTES[data.i]) showMessage(`${nameOf(1 - mySeat())}: ${EMOTES[data.i]}`);
+      } else if (data.type === 'look') {
+        const known = (list, id) => list.some((item) => item.id === id);
+        const isNew = !offered;
+        offered = data.on === true && known(TABLES, data.theme) && known(BALL_SETS, data.balls) ? { theme: data.theme, balls: data.balls } : null;
+        shown = wallet.accept ? offered : null; // مبتظهرش غير لو صاحبها وافق
+        if (shown) { wallet.share = false; persist(); updateShare(); }
+        else if (offered && isNew) showMessage('👀 Friend wants to show their table — turn it on from ☰');
       } else if (data.type === 'info') {
         friendInfo = { rank: Object.hasOwn(RANKS, data.rank) ? data.rank : 'bronze', skin: String(data.skin), parts: Math.max(0, Math.min(4, Number(data.parts) || 0)) };
         const person = social.list.find((f) => f.id === data.id);
@@ -1938,6 +2093,11 @@
       ballInHand = false;
       moving = true;
       shots++;
+      frames = [];
+      replayAt = null;
+      cueBall.vx *= tune('speed', 1);
+      cueBall.vy *= tune('speed', 1);
+      if (power > 0.6) buzz(30);
       fx = new Set((Array.isArray(skills) ? skills : []).filter((id) => ORCA_SKILLS.some(([known]) => known === id)));
       if (hasOrca()) { splash(cueBall.x, cueBall.y, 30); jump(cueBall.x, cueBall.y); }
       firstHit = false;
@@ -1968,12 +2128,13 @@
     }
 
     function checkPocket(ball) {
-      const inPocket = POCKETS.some(([x, y]) => Math.hypot(ball.x - x, ball.y - y) < captureRadius(x) + (dragonShot ? MAGNET : 0) + (fx.has('vortex') ? 22 : 0));
+      const inPocket = POCKETS.some(([x, y]) => Math.hypot(ball.x - x, ball.y - y) < captureRadius(x) + (dragonShot ? MAGNET : 0) + (fx.has('vortex') ? 22 : 0) + tune('pocket', 0));
       if (!inPocket) return false;
 
       ball.active = false;
       ball.vx = ball.vy = 0;
       SOUNDS.pocket();
+      buzz(60);
       if (hasOrca()) { splash(ball.x, ball.y, 24); jump(ball.x, ball.y); }
       if (ball === cueBall) {
         scratch = true;
@@ -2027,18 +2188,18 @@
     // ===== إفكتات الميه والأوركا =====
     const drops = [];
     const turnSkin = () => (mode === 'solo' || turn === mySeat() ? wallet.skin : mode === 'online' ? friendInfo?.skin : '');
-    const hasOrca = () => turnSkin() === 'orca' || wallet.balls === 'orca' || wallet.theme === 'orca';
+    const hasOrca = () => turnSkin() === 'orca' || ballsNow() === 'orca' || themeNow() === 'orca';
     const myFx = () => (wallet.skin === 'orca' ? [...armed] : []);
 
     function splash(x, y, count = 10) {
-      if (drops.length > 250) return;
+      if (prefs.lite || drops.length > 250) return;
       for (let i = 0; i < count; i++) {
         const a = Math.random() * Math.PI * 2, v = 0.5 + Math.random() * 2.5;
         drops.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, size: 1.5 + Math.random() * 2.5 });
       }
       if (count >= 10) drops.push({ x, y, vx: 0, vy: 0, life: 1, ring: true });
     }
-    function jump(x, y) { drops.push({ x, y, vx: 0, vy: -0.8, life: 1, orca: true }); }
+    function jump(x, y) { if (!prefs.lite) drops.push({ x, y, vx: 0, vy: -0.8, life: 1, orca: true }); }
 
     function drawDrops() {
       ctx.save();
@@ -2064,6 +2225,7 @@
 
     // ترابيزة الأوركا: موج وفقاقيع وأوركا بتعوم
     function drawSea() {
+      if (prefs.lite) return;
       const t = performance.now() / 1000;
       ctx.save();
       ctx.beginPath();
@@ -2160,7 +2322,8 @@
       if (!moving) return;
       for (let i = 0; i < STEPS; i++) step();
 
-      const friction = fx.has('frost') ? 0.97 : fx.has('ice') ? 0.995 : FRICTION;
+      if (moving && frames.length < 900) frames.push(balls.filter((b) => b.active).map(({ number, x, y }) => ({ number, x, y })));
+      const friction = fx.has('frost') ? 0.97 : fx.has('ice') ? 0.995 : tune('friction', FRICTION);
       for (const ball of balls) {
         if (fx.has('blackhole') && ball.active && ball !== cueBall && (ball.vx || ball.vy)) {
           const [px, py] = POCKETS.reduce((best, q) => (Math.hypot(q[0] - ball.x, q[1] - ball.y) < Math.hypot(best[0] - ball.x, best[1] - ball.y) ? q : best));
@@ -2168,7 +2331,7 @@
           ball.vx += ((px - ball.x) / d) * 0.12;
           ball.vy += ((py - ball.y) / d) * 0.12;
         }
-        if (ball.active && wallet.balls === 'orca' && Math.hypot(ball.vx, ball.vy) > 2 && Math.random() < 0.4) splash(ball.x, ball.y, 1);
+        if (ball.active && ballsNow() === 'orca' && Math.hypot(ball.vx, ball.vy) > 2 && Math.random() < 0.4) splash(ball.x, ball.y, 1);
         ball.vx *= friction;
         ball.vy *= friction;
         if (Math.hypot(ball.vx, ball.vy) < MIN_SPEED) ball.vx = ball.vy = 0;
@@ -2181,6 +2344,7 @@
     function endShot() {
       moving = false;
       const shooter = turn;
+      setTimeout(afterShot, 0);
       if (fx.has('ghost') && scratch) {
         respotCueBall();
         scratch = false;
@@ -2252,7 +2416,14 @@
       ctx.fill();
     }
 
-    const isRoyalBalls = () => isAdmin() && wallet.balls === 'royal';
+    // لو صاحبك مشغل "اعرض ترابيزتي" بنرسم ترابيزته وكوره
+    const themeNow = () => (mode === 'online' && shown ? shown.theme : wallet.theme);
+    const ballsNow = () => (mode === 'online' && shown ? shown.balls : wallet.balls);
+    const tableLook = () => TABLES.find((item) => item.id === themeNow() && (shown && mode === 'online' || hasItem('tables', item))) ?? TABLES[0];
+    function sendLook() {
+      if (connection?.open) send({ type: 'look', on: wallet.share, theme: wallet.theme, balls: wallet.balls });
+    }
+    const isRoyalBalls = () => ballsNow() === 'royal' && (isAdmin() || mode === 'online' && Boolean(shown));
 
     function ring(radius, color, width) {
       ctx.beginPath();
@@ -2312,7 +2483,7 @@
       ctx.restore();
     }
 
-    const isCrystal = () => wallet.owned.includes('angel') && wallet.balls === 'crystal';
+    const isCrystal = () => ballsNow() === 'crystal' && (wallet.owned.includes('angel') || mode === 'online' && Boolean(shown));
 
     // كور زجاج شفافة زي اللي في صورة العصاية
     function drawCrystalBall({ number, x, y }) {
@@ -2354,7 +2525,7 @@
     }
 
     function drawBall({ number, x, y }, chosen) {
-      const look = chosen?.id ? chosen : BALL_SETS.find((item) => item.id === wallet.balls) ?? BALL_SETS[0];
+      const look = chosen?.id ? chosen : BALL_SETS.find((item) => item.id === ballsNow()) ?? BALL_SETS[0];
       if (look.id === 'crystal' && (chosen?.id || isCrystal())) return drawCrystalBall({ number, x, y });
       if (look.id === 'royal' && (chosen?.id || isRoyalBalls())) return drawRoyalBall({ number, x, y });
       const r = BALL_RADIUS;
@@ -2402,7 +2573,7 @@
     }
 
     // للأدمن بس (اللي معاه عصاية التنين)
-    const isRoyal = () => isAdmin() && wallet.theme === 'royal';
+    const isRoyal = () => themeNow() === 'royal' && (isAdmin() || mode === 'online' && Boolean(shown));
 
     function diamond(x, y, size, color) {
       shape([[x - size, y], [x, y - size], [x + size, y], [x, y + size]], color);
@@ -2515,7 +2686,7 @@
     }
 
     function drawTable(chosen) {
-      const look = chosen ?? TABLES.find((item) => item.id === wallet.theme && hasItem('tables', item)) ?? TABLES[0];
+      const look = chosen ?? tableLook();
       if (look.id === 'royal') return drawRoyalTable();
       const wood = ctx.createLinearGradient(-RAIL, -RAIL, WIDTH + RAIL, HEIGHT + RAIL);
       wood.addColorStop(0, look.wood[0]);
@@ -2562,7 +2733,7 @@
     // الحواف المطاطية بين الخروم
     function drawCushions() {
       if (isRoyal()) return; // الرويال بتصميمها القديم من غير حواف زيادة
-      const look = TABLES.find((item) => item.id === wallet.theme && hasItem('tables', item)) ?? TABLES[0];
+      const look = tableLook();
       const d = 9, s = 8;
       const top = [[MOUTH, 400 - MID_MOUTH], [400 + MID_MOUTH, 800 - MOUTH]];
       for (const [a, b] of top) {
@@ -2671,6 +2842,29 @@
       ctx.shadowColor = '#3fd8ff';
       ctx.shadowBlur = 10 + Math.sin(performance.now() / 160) * 4;
       ctx.drawImage(orcaImage, -length, -height / 2, length, height);
+      // لوحة ADMIN على عمود العصاية
+      const x = -length * 0.25;
+      ctx.shadowColor = '#3fd8ff';
+      ctx.shadowBlur = 8;
+      ctx.beginPath();
+      ctx.moveTo(x - 27, 0);
+      ctx.lineTo(x - 20, -6);
+      ctx.lineTo(x + 20, -6);
+      ctx.lineTo(x + 27, 0);
+      ctx.lineTo(x + 20, 6);
+      ctx.lineTo(x - 20, 6);
+      ctx.closePath();
+      ctx.fillStyle = '#06182aee';
+      ctx.fill();
+      ctx.lineWidth = 0.8;
+      ctx.strokeStyle = '#e8c56a';
+      ctx.stroke();
+      ctx.shadowBlur = 4;
+      ctx.font = '600 8px system-ui';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#eafcff';
+      ctx.fillText('A D M I N', x, 0.5);
     }
 
     const angelImage = new Image();
@@ -2866,7 +3060,9 @@
       drawTable();
       drawCushions();
       drawFlames();
-      balls.filter((b) => b.active).forEach((b) => drawBall(b));
+      if (replayAt !== null && replayAt >= frames.length) replayAt = null;
+      (replayAt === null ? balls.filter((b) => b.active) : frames[Math.floor(replayAt)]).forEach((b) => drawBall(b));
+      if (replayAt !== null) replayAt += 0.4;
       drawDrops();
       drawCue();
     }
@@ -2881,7 +3077,9 @@
         nameEl.textContent = solo ? 'Shots' : nameOf(i);
         if (!solo) { // اللقب فوق الاسم
           const rank = document.createElement('small');
-          rank.textContent = rankText(rankOf(i));
+          const tag = i === mySeat() ? (canAdmin() ? prefs.tag : null) : mode === 'online' ? friendTag : null;
+          rank.textContent = tag?.text || rankText(rankOf(i));
+          if (tag?.text) rank.style.color = tag.color;
           nameEl.prepend(rank);
         }
         const badge = el.querySelector('.badge');
@@ -3013,6 +3211,29 @@
       }
       saveWallet();
     }
+
+    function updateShare() {
+      document.getElementById('shareBtn').setAttribute('aria-pressed', wallet.share);
+      document.getElementById('acceptBtn').setAttribute('aria-pressed', wallet.accept);
+      document.getElementById('acceptBtn').textContent = wallet.accept ? '✅ See friend’s table: On' : '🙈 See friend’s table: Off';
+      document.getElementById('shareBtn').textContent = `${wallet.share ? '✅' : '👀'} Show my table to friend`;
+    }
+    updateShare();
+    document.getElementById('shareBtn').addEventListener('click', () => {
+      wallet.share = !wallet.share;
+      shown = null;
+      persist();
+      updateShare();
+      sendLook();
+    });
+
+    document.getElementById('acceptBtn').addEventListener('click', () => {
+      wallet.accept = !wallet.accept;
+      shown = wallet.accept ? offered : null;
+      if (shown) wallet.share = false;
+      persist();
+      updateShare();
+    });
 
     document.getElementById('themeBtn').addEventListener('click', () => {
       toggleMenu(false);
@@ -3151,6 +3372,439 @@
       document.getElementById('missions').hidden = false;
     });
     document.getElementById('closeMissions').addEventListener('click', () => (document.getElementById('missions').hidden = true));
+
+    // ===== البطولة =====
+    function nextRound(won) {
+      if (tour === null) return;
+      if (!won) { tour = null; return showMessage('❌ Out of the tournament'); }
+      tour++;
+      if (tour === 4) {
+        tour = null;
+        wallet.cups++;
+        wallet.coins += 3000;
+        saveWallet();
+        return showMessage(`🏆 Champion! +3000 🪙 · Cups: ${wallet.cups}`);
+      }
+      reset();
+      showMessage(`🏆 Round ${tour + 1}/4`);
+    }
+
+    // ===== التحديات =====
+    function startChallenge(i) {
+      play('solo');
+      balls = [cueBall];
+      for (let k = 0; k < i + 2; k++) balls.push(newBall(k + 1, 180 + ((k * 197 + i * 83) % 500), 40 + ((k * 131 + i * 59) % 320)));
+      challenge = { i, max: i + 4 };
+      showMessage(`🧩 Challenge ${i + 1}: clear ${i + 2} balls in ${challenge.max} shots`);
+    }
+    function afterShot() {
+      if (!challenge || mode !== 'solo' || moving) return;
+      if (!balls.some((b) => b !== cueBall && b.active)) {
+        if (!wallet.solved.includes(challenge.i)) { wallet.solved.push(challenge.i); wallet.coins += 200; saveWallet(); }
+        showMessage('✅ Challenge complete!');
+        challenge = null;
+      } else if (shots >= challenge.max) {
+        const i = challenge.i;
+        challenge = null;
+        showMessage('❌ Out of shots, try again');
+        setTimeout(startChallenge, 2000, i);
+      }
+    }
+
+    // ===== عجلة الحظ: لفة كل يوم =====
+    function spinWheel() {
+      const today = new Date().toLocaleDateString('en-CA');
+      if (wallet.wheel === today) return '⏳ Come back tomorrow';
+      wallet.wheel = today;
+      const locked = [...TABLES.map((item) => ['tables', item]), ...BALL_SETS.map((item) => ['ballSets', item])]
+        .filter(([kind, item]) => item.price && !wallet[kind].includes(item.id));
+      const prize = [100, 200, 300, 500, 1000, 'gift'][Math.floor(Math.random() * 6)];
+      const gift = prize === 'gift' && locked[Math.floor(Math.random() * locked.length)];
+      if (gift) wallet[gift[0]].push(gift[1].id);
+      else wallet.coins += prize === 'gift' ? 1000 : prize;
+      saveWallet();
+      return `🎡 You got ${gift ? gift[1].name : `${prize === 'gift' ? 1000 : prize} 🪙`}`;
+    }
+
+    // ===== الإضافات: قايمة More + إعادة + إيموجي + Backup =====
+    const $ = (id) => document.getElementById(id);
+    const moreOpen = (open) => ($('more').hidden = !open);
+    const say = (text) => ($('moreNote').textContent = text);
+    $('moreBtn').addEventListener('click', () => { say(`🏆 Cups: ${wallet.cups} · 🧩 Solved: ${wallet.solved.length}/5`); moreOpen(true); });
+    $('closeMore').addEventListener('click', () => moreOpen(false));
+    $('tourBtn').addEventListener('click', () => {
+      moreOpen(false);
+      play('bot');
+      tour = 0;
+      reset();
+      showMessage('🏆 Tournament: Round 1/4');
+    });
+    $('chalList').replaceChildren(...[0, 1, 2, 3, 4].map((i) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = `🧩 ${i + 1}`;
+      button.addEventListener('click', () => { moreOpen(false); tour = null; startChallenge(i); });
+      return button;
+    }));
+    $('wheelBtn').addEventListener('click', () => say(spinWheel()));
+    $('backupBtn').addEventListener('click', () => {
+      const code = btoa(unescape(encodeURIComponent(JSON.stringify(wallet))));
+      $('backupText').value = code;
+      $('backupText').select();
+      navigator.clipboard?.writeText(code).catch(() => {});
+      say('📋 Copy this code and keep it safe');
+    });
+    $('restoreBtn').addEventListener('click', () => {
+      try {
+        const data = JSON.parse(decodeURIComponent(escape(atob($('backupText').value.trim()))));
+        if (!Array.isArray(data.owned)) throw new Error();
+        localStorage.setItem(WALLET_KEY, JSON.stringify(data));
+        location.reload();
+      } catch {
+        say('❌ Wrong backup code');
+      }
+    });
+    $('replayBtn').addEventListener('click', () => { if (!moving && frames.length) replayAt = 0; });
+    const EMOTES = ['😂', '🔥', '👏', '😮', '🎯 ضربة جامدة!'];
+    $('emotes').replaceChildren(...EMOTES.map((text, i) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = text;
+      button.addEventListener('click', () => { send({ type: 'emote', i }); showMessage(text); });
+      return button;
+    }));
+    setInterval(() => {
+      const playing = $('start').hidden;
+      $('replayBtn').hidden = !playing || moving || !frames.length;
+      $('emotes').hidden = !(playing && mode === 'online' && connection?.open);
+      if (!playing) tour = challenge = null;
+    }, 400);
+
+    // ===== الإعدادات والإنجازات والشرح والترجمة =====
+    const savePrefs = () => { try { localStorage.setItem('pool-prefs', JSON.stringify(prefs)); } catch { /* مقفول */ } };
+    const ACHIEVEMENTS = [
+      ['🥇 First win', () => wallet.stats.wins >= 1], ['🔥 10 wins in a row', () => wallet.stats.best >= 10],
+      ['🏅 50 wins', () => wallet.stats.wins >= 50], ['🏆 Tournament champion', () => wallet.cups >= 1],
+      ['🧩 All challenges', () => wallet.solved.length >= 5], ['⭐ Level 100', () => myLevel() >= 100],
+      ['🐉 Full dragon', () => dragonParts() === 4],
+    ];
+
+    const AR = {
+      'Menu': 'القايمة', 'Auto pot': 'أوتو بوت', '🐉 Auto pot': '🐉 أوتو بوت', '🔁 Replay': '🔁 إعادة', '👀 Show my table to friend': '👀 ورّي صاحبك ترابيزتي',
+      '✅ Show my table to friend': '✅ ورّي صاحبك ترابيزتي', '🙈 See friend’s table: Off': '🙈 ترابيزة صاحبي: مقفولة', '✅ See friend’s table: On': '✅ ترابيزة صاحبي: مفتوحة',
+      '✨ Royal table': '✨ الترابيزة الملكية', '🔮 Royal balls': '🔮 الكور الملكية', '💎 Crystal balls': '💎 كور كريستال', '🏠 Main menu': '🏠 القايمة الرئيسية',
+      '👤 Edit profile': '👤 تعديل البروفايل', '🛒 Cue Shop': '🛒 محل العصيان', 'Cue Shop': 'محل العصيان', '🎒 Inventory': '🎒 حاجاتي', 'New game': 'ماتش جديد', 'Sound': 'الصوت',
+      'Music': 'الموسيقى', 'Search sound': 'دور على صوت', 'Full screen': 'ملء الشاشة', '🤖 Levels': '🤖 الليفلات', 'Close': 'اقفل', 'WINS!': 'كسب!', '🏏 Cues': '🏏 العصيان',
+      '🎱 Tables': '🎱 الترابيزات', '⚪ Balls': '⚪ الكور', '🏷️ Titles': '🏷️ الألقاب', '📂 From my phone': '📂 من موبايلي', '🎮 More': '🎮 المزيد', '🎯 Daily missions': '🎯 المهام اليومية',
+      'Solo': 'لوحدك', 'Practice on your own': 'اتدرب لوحدك', 'Vs Robot': 'ضد الروبوت', 'Beat the computer': 'اغلب الكمبيوتر', 'Online': 'أونلاين', 'Play with a friend': 'العب مع صاحبك',
+      'Friends': 'الأصحاب', 'Add friends and invite them': 'ضيف أصحابك وادعيهم', 'Random player': 'لاعب عشوائي', 'Find anyone who is searching': 'دور على أي حد بيدور',
+      'Create room': 'اعمل أوضة', 'Get a code for your friend': 'خد كود لصاحبك', 'Join': 'ادخل', "Enter your friend's code": 'اكتب كود صاحبك', '← Back': 'رجوع',
+      '🎁 A free chest every 10 levels': '🎁 صندوق ببلاش كل 10 ليفلات', '🏆 Tournament (4 rounds)': '🏆 بطولة (4 جولات)', '🎡 Daily wheel': '🎡 عجلة اليوم',
+      '💾 Backup': '💾 نسخة احتياطية', '♻️ Restore': '♻️ استرجاع', '👥 Friends': '👥 الأصحاب', 'Your ID:': 'رقمك:', '📤 Share game with friends': '📤 ابعت اللعبة لأصحابك',
+      '✅ Yes': '✅ أيوه', 'No': 'لأ', '🖼️ Choose photo': '🖼️ اختار صورة', 'Save': 'احفظ', 'Cancel': 'إلغاء', '⚙️ Settings': '⚙️ الإعدادات', '🏅 Achievements': '🏅 الإنجازات',
+      'Player 1': 'لاعب 1', 'Player 2': 'لاعب 2', 'Use': 'استخدم', 'Drag back and release to shoot': 'اسحب لورا وسيب عشان تضرب', '▶ Play': '▶ العب',
+      'Enter code': 'اكتب الكود', 'ROOM CODE': 'كود الأوضة', 'Backup code': 'كود النسخة', 'Friend ID': 'رقم صاحبك', 'Your name': 'اسمك',
+    };
+    const AR_WORDS = [['Win 3 matches', 'اكسب 3 ماتشات'], ['Pot 15 balls', 'دخّل 15 كورة'], ['Score 3 shots in a row', '3 ضربات صح ورا بعض'],
+      ['Win: 80–200 EXP by how you play', 'المكسب: 80–200 خبرة على حسب لعبك'], ['1 dragon part every 250 levels', 'جزء تنين كل 250 ليفل'],
+      ["can move the white ball", 'يقدر يحرك البيضا'], ["'s turn", ' دوره'], ['wins!', 'كسب!'], ['Scratch!', 'فاول!'], ['Time up!', 'الوقت خلص!'],
+      ['Level', 'ليفل'], ['Wins', 'فوز'], ['Losses', 'خسارة'], ['Accuracy', 'الدقة'], ['Bronze', 'برونزي'], ['Silver', 'فضي'], ['Gold', 'ذهبي'], ['Legendary', 'أسطوري'],
+      ['First win', 'أول فوز'], ['10 wins in a row', '10 انتصارات ورا بعض'], ['50 wins', '50 فوز'], ['Tournament champion', 'بطل البطولة'], ['All challenges', 'كل التحديات'],
+      ['Full dragon', 'التنين كامل'], ['Wrong code', 'كود غلط'], ['Unlocked!', 'اتفتح!'], ['Come back tomorrow', 'تعالى بكرة'], ['Round', 'الجولة'], ['Challenge', 'تحدي'],
+      ['You got', 'كسبت'], ['Out of shots, try again', 'الضربات خلصت، جرب تاني'], ['Searching...', 'بيدور...'], ['Skills', 'المهارات']];
+    const originals = new WeakMap();
+    function tr(text) {
+      const key = text.trim();
+      if (AR[key]) return text.replace(key, AR[key]);
+      return AR_WORDS.reduce((out, [en, ar]) => out.split(en).join(ar), text);
+    }
+    function translate(node) {
+      if (node.nodeType === 3) {
+        if (node.parentElement?.closest('#skills, script, style, textarea, #friendList')) return;
+        const saved = originals.get(node);
+        if (prefs.ar) {
+          const next = tr(node.nodeValue);
+          if (next !== node.nodeValue) { originals.set(node, { en: node.nodeValue, ar: next }); node.nodeValue = next; }
+        } else if (saved && node.nodeValue === saved.ar) node.nodeValue = saved.en;
+        return;
+      }
+      if (node.placeholder !== undefined && node.getAttribute?.('placeholder')) {
+        node.dataset.en ??= node.getAttribute('placeholder');
+        node.setAttribute('placeholder', prefs.ar ? tr(node.dataset.en) : node.dataset.en);
+      }
+      node.childNodes?.forEach(translate);
+    }
+    new MutationObserver((changes) => {
+      if (!prefs.ar) return;
+      for (const change of changes) {
+        if (change.type === 'characterData') translate(change.target);
+        else change.addedNodes.forEach(translate);
+      }
+    }).observe(document.body, { childList: true, subtree: true, characterData: true });
+
+    function renderSettings() {
+      const rows = [
+        ['🌐 ' + (prefs.ar ? 'English' : 'عربي'), () => { prefs.ar = !prefs.ar; translate(document.body); }],
+        ['🔊 Sound', () => $('mute').click()],
+        ['🎵 Music', () => $('music').click()],
+        [`📳 Vibration: ${prefs.nobuzz ? 'Off' : 'On'}`, () => (prefs.nobuzz = !prefs.nobuzz)],
+        [`🪶 Lite mode: ${prefs.lite ? 'On' : 'Off'}`, () => (prefs.lite = !prefs.lite)],
+        ['❓ How to play', () => showGuide(0)],
+      ];
+      $('settingList').replaceChildren(...rows.map(([text, action]) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = text;
+        button.addEventListener('click', () => { action(); savePrefs(); renderSettings(); });
+        return button;
+      }));
+    }
+    Object.assign(AR, { '🔊 Sound': '🔊 الصوت', '🎵 Music': '🎵 الموسيقى', '📳 Vibration: On': '📳 الاهتزاز: شغال', '📳 Vibration: Off': '📳 الاهتزاز: مقفول',
+      '🪶 Lite mode: On': '🪶 مود الخفة: شغال', '🪶 Lite mode: Off': '🪶 مود الخفة: مقفول', '❓ How to play': '❓ إزاي تلعب', 'Next': 'التالي', 'Start': 'ابدأ' });
+
+    const GUIDE = [
+      ['🎯 اسحب لورا وسيب عشان تضرب. كل ما تسحب أكتر الضربة أقوى.', '🎯 Drag back and release. Drag further for more power.'],
+      ['⏺ زرار السبين بيخلي البيضا تكمل أو ترجع، و☰ فيه باقي الاختيارات.', '⏺ Spin makes the cue ball follow or draw back. ☰ has more options.'],
+      ['⭐ اكسب عشان تاخد EXP وكوينز، وافتح عصيان وترابيزات من المحل.', '⭐ Win to earn EXP and coins, then unlock cues and tables in the shop.'],
+    ];
+    let guidePage = 0;
+    function showGuide(page) {
+      guidePage = page;
+      $('guide').hidden = page >= GUIDE.length;
+      if (page >= GUIDE.length) { prefs.seen = true; return savePrefs(); }
+      $('guideText').textContent = GUIDE[page][0];
+      $('guideEn').textContent = GUIDE[page][1];
+      $('guideNext').textContent = page === GUIDE.length - 1 ? 'Start' : 'Next';
+    }
+    $('guideNext').addEventListener('click', () => showGuide(guidePage + 1));
+    $('settingsBtn').addEventListener('click', () => { renderSettings(); $('settings').hidden = false; });
+    $('closeSettings').addEventListener('click', () => ($('settings').hidden = true));
+    $('achBtn').addEventListener('click', () => {
+      $('achList').replaceChildren(...ACHIEVEMENTS.map(([name, done]) => {
+        const row = document.createElement('p');
+        row.textContent = `${done() ? '✅' : '🔒'} ${name}`;
+        return row;
+      }));
+      $('ach').hidden = false;
+    });
+    $('closeAch').addEventListener('click', () => ($('ach').hidden = true));
+    $('hubBtn').addEventListener('click', () => ($('hub').hidden = false));
+    // أي اختيار (أو Close) بيقفل القايمة دي
+    $('hub').addEventListener('click', (event) => { if (event.target.closest('button')) $('hub').hidden = true; });
+    // ===== تقسيم قايمة الماتش =====
+    const matchMenu = $('mute').parentElement;
+    for (const [title, ids] of [
+      ['🎮 Game', ['restart', 'invMenu', 'autoBtn']],
+      ['🎨 Look', ['shareBtn', 'acceptBtn', 'themeBtn', 'ballsBtn', 'crystalBtn']],
+      ['🔊 Audio', ['mute', 'music']],
+    ]) {
+      const heading = document.createElement('small');
+      heading.textContent = title;
+      matchMenu.append(heading, ...ids.map($).filter((el) => el && el.parentElement === matchMenu));
+    }
+    Object.assign(AR, { '🎮 Game': '🎮 اللعب', '🎨 Look': '🎨 الشكل', '🔊 Audio': '🔊 الصوت', '✨ What’s new': '✨ إيه الجديد' });
+
+    $('newsBtn').addEventListener('click', () => ($('news').hidden = false));
+    $('closeNews').addEventListener('click', () => ($('news').hidden = true));
+    // ===== دخلة الأدمن =====
+    let introTimer = null, introLink = null;
+    const amAdmin = () => myRank() === 'admin' || wallet.skin === 'orca';
+    const cleanLook = (look) => ({ icon: String(look?.icon || '🐋').slice(0, 4), title: String(look?.title || '👑 ADMIN').slice(0, 20),
+      color: isColor(look?.color) ? look.color : '#ffe6a3' });
+    function introSound(own) {
+      if (!audio) return;
+      let saved = null;
+      try { saved = own && localStorage.getItem('pool-intro-sound'); } catch { /* مقفول */ }
+      if (saved) {
+        const clip = new Audio(saved);
+        clip.play().catch(() => {});
+        return setTimeout(() => clip.pause(), 3200);
+      }
+      [392, 523, 659, 784].forEach((frequency, i) => {
+        const oscillator = audio.createOscillator(), gain = audio.createGain();
+        oscillator.type = 'triangle';
+        oscillator.frequency.value = frequency;
+        gain.gain.setValueAtTime(0.18, audio.currentTime + i * 0.18);
+        gain.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + i * 0.18 + 0.6);
+        oscillator.connect(gain).connect(audio.destination);
+        oscillator.start(audio.currentTime + i * 0.18);
+        oscillator.stop(audio.currentTime + i * 0.18 + 0.7);
+      });
+    }
+    function showIntro(name, look = prefs.intro, own = true) {
+      const { icon, title, color } = cleanLook(look);
+      $('intro').querySelector('span').textContent = icon;
+      $('intro').querySelector('b').textContent = title;
+      $('intro').querySelector('b').style.color = color;
+      drag = null;
+      introSound(own);
+      $('introName').textContent = name;
+      $('intro').hidden = true;
+      void $('intro').offsetWidth; // يعيد الأنيميشن
+      $('intro').hidden = false;
+      buzz(120);
+      clearTimeout(introTimer);
+      introTimer = setTimeout(() => ($('intro').hidden = true), 3200);
+    }
+    new MutationObserver(() => {
+      if ($('start').hidden && mode !== 'online' && amAdmin()) showIntro(profiles[0]?.name || 'Admin');
+    }).observe($('start'), { attributes: true, attributeFilter: ['hidden'] });
+    setInterval(() => { // أونلاين: مرة واحدة أول ما تتوصلوا
+      if (mode !== 'online' || !connection?.open || introLink === connection || !amAdmin()) return;
+      introLink = connection;
+      send({ type: 'intro', look: prefs.intro, tag: prefs.tag });
+      showIntro(profiles[0]?.name || 'Admin');
+    }, 1500);
+
+    // ===== لوحة الأدمن =====
+    const canAdmin = () => wallet.title === 'admin' || wallet.owned.includes('orca'); // كود التنين لأ
+    const addLevels = (n) => { wallet.xp = Math.min((MAX_LEVEL - 1) * XP_PER_LEVEL, wallet.xp + n * XP_PER_LEVEL); addXp(0); };
+    const fill = (id, rows) => $(id).replaceChildren(...rows.map(([text, action]) => {
+      const el = document.createElement(action ? 'button' : 'p');
+      if (action) { el.type = 'button'; el.addEventListener('click', action); }
+      el.textContent = text;
+      return el;
+    }));
+    function adminAction(run) {
+      return () => {
+        if (!canAdmin()) return;
+        run();
+        saveWallet();
+        renderLevels();
+        $('adminNote').textContent = `Lv ${myLevel()} · ${coinsText(myCoins())} 🪙`;
+      };
+    }
+    $('adminBtn').addEventListener('click', () => {
+      $('adminNote').textContent = `Lv ${myLevel()} · ${coinsText(myCoins())} 🪙`;
+      fill('adminList', [
+        ['🪙 +10,000', adminAction(() => (wallet.coins += 10000))],
+        ['⭐ +10 levels', adminAction(() => addLevels(10))],
+        ['⭐ +100 levels', adminAction(() => addLevels(100))],
+        ['🔓 Unlock everything', adminAction(() => {
+          maxOut();
+          wallet.owned = SKINS.map((item) => item.id);
+        })],
+        ['🔒 Reset everything', () => { if (canAdmin()) { redeem('DRAGON-OFF'); $('admin').hidden = true; } }],
+      ]);
+      $('admin').hidden = false;
+    });
+
+    // ===== ملعب التجارب: حرك أي كورة بصباعك =====
+    let sandbox = false, held = null;
+    $('sandboxBtn').addEventListener('click', () => {
+      tour = challenge = null;
+      play('solo');
+      sandbox = true;
+      $('moveBtn').hidden = false;
+      $('moveBtn').setAttribute('aria-pressed', 'true');
+    });
+    $('moveBtn').addEventListener('click', () => {
+      sandbox = !sandbox;
+      $('moveBtn').setAttribute('aria-pressed', sandbox);
+    });
+    $('stage').addEventListener('pointerdown', (event) => {
+      if (!sandbox || mode !== 'solo' || moving || event.target !== canvas) return;
+      const at = position(event);
+      held = balls.find((b) => b.active && Math.hypot(b.x - at.x, b.y - at.y) < BALL_RADIUS * 2) ?? null;
+      event.stopPropagation();
+      event.preventDefault();
+      try { $('stage').setPointerCapture(event.pointerId); } catch { /* مش مشكلة */ }
+    }, true);
+    $('stage').addEventListener('pointermove', (event) => {
+      if (!held) return;
+      const at = position(event);
+      held.x = Math.max(BALL_RADIUS, Math.min(WIDTH - BALL_RADIUS, at.x));
+      held.y = Math.max(BALL_RADIUS, Math.min(HEIGHT - BALL_RADIUS, at.y));
+    });
+    for (const type of ['pointerup', 'pointercancel']) $('stage').addEventListener(type, () => (held = null));
+    setInterval(() => {
+      if (mode !== 'solo' || $('start').hidden === false) { sandbox = false; held = null; $('moveBtn').hidden = true; }
+    }, 300);
+
+    // ===== استوديو الترابيزة =====
+    const isColor = (value) => /^#[0-9a-f]{6}$/i.test(value);
+    const darker = (hex) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * 0.45).toString(16).padStart(2, '0')).join('');
+    function addCustom() {
+      const c = wallet.custom;
+      if (!c || ![c.felt, c.wood, c.mark].every(isColor)) return;
+      const item = { ...table('custom', 'My Table', 0, [c.wood, darker(c.wood)], [c.felt, darker(c.felt)], c.mark), hidden: true };
+      const index = TABLES.findIndex((t) => t.id === 'custom');
+      if (index < 0) TABLES.push(item); else TABLES[index] = item;
+    }
+    addCustom();
+    $('studioBtn').addEventListener('click', () => {
+      for (const key of ['felt', 'wood', 'mark']) if (wallet.custom?.[key]) $(`${key}Color`).value = wallet.custom[key];
+      $('studio').hidden = false;
+    });
+    $('saveStudio').addEventListener('click', () => {
+      wallet.custom = { felt: $('feltColor').value, wood: $('woodColor').value, mark: $('markColor').value };
+      addCustom();
+      wallet.theme = 'custom';
+      saveWallet();
+      $('studio').hidden = true;
+      showMessage('🎨 Table saved');
+    });
+
+    // ===== سجل الماتشات =====
+    $('historyBtn').addEventListener('click', () => {
+      fill('historyList', wallet.history.length ? wallet.history.map((m) => [`${m.won ? '🏆' : '❌'} ${m.vs} · ${m.date}`]) : [['No matches yet']]);
+      $('history').hidden = false;
+    });
+    for (const id of ['admin', 'tools', 'studio', 'history']) {
+      $(`${id}Close`).addEventListener('click', () => ($(id).hidden = true));
+    }
+    $('hubBtn').addEventListener('click', () => {
+      for (const id of ['adminBtn', 'toolsBtn', 'sandboxBtn', 'studioBtn', 'historyBtn']) $(id).hidden = !canAdmin();
+    });
+    Object.assign(AR, { '👑 Admin panel': '👑 لوحة الأدمن', '🧪 Sandbox': '🧪 ملعب التجارب', '🎨 Table studio': '🎨 استوديو الترابيزة', '📊 Match history': '📊 سجل الماتشات' });
+
+    // ===== أدوات الأدمن =====
+    const BOT = { '': 'Auto (by level)', 0.06: 'Very weak', 0.025: 'Easy', 0.01: 'Hard', 0: 'Never misses' };
+    $('botPick').replaceChildren(...['', '0.06', '0.025', '0.01', '0'].map((value) => new Option(BOT[value], value)));
+    const FIELDS = { tagText: ['tag', 'text'], tagColor: ['tag', 'color'], introIcon: ['intro', 'icon'], introTitle: ['intro', 'title'],
+      introColor: ['intro', 'color'], botPick: ['phys', 'bot'], speedRange: ['phys', 'speed'], frictionRange: ['phys', 'friction'], pocketRange: ['phys', 'pocket'] };
+    $('toolsBtn').addEventListener('click', () => {
+      for (const [id, [group, key]] of Object.entries(FIELDS)) if (prefs[group]?.[key] !== undefined) $(id).value = prefs[group][key];
+      $('tools').hidden = false;
+    });
+    $('toolsSave').addEventListener('click', () => {
+      for (const [id, [group, key]] of Object.entries(FIELDS)) (prefs[group] ??= {})[key] = $(id).value;
+      savePrefs();
+      showScores();
+      $('tools').hidden = true;
+    });
+    $('toolsReset').addEventListener('click', () => {
+      delete prefs.phys; delete prefs.tag; delete prefs.intro;
+      try { localStorage.removeItem('pool-intro-sound'); } catch { /* مقفول */ }
+      savePrefs();
+      showScores();
+      $('tools').hidden = true;
+    });
+    $('introFile').addEventListener('change', (event) => {
+      const file = event.target.files[0];
+      if (!file) return;
+      if (file.size > 1000000) return ($('toolsNote').textContent = '❌ Choose a sound under 1 MB');
+      const reader = new FileReader();
+      reader.onload = () => {
+        try { localStorage.setItem('pool-intro-sound', reader.result); $('toolsNote').textContent = '✅ Sound saved'; }
+        catch { $('toolsNote').textContent = '❌ Not enough space'; }
+      };
+      reader.readAsDataURL(file);
+    });
+    $('photoBtn').addEventListener('click', () => canvas.toBlob(async (blob) => {
+      const file = new File([blob], 'dragon-pool.png', { type: 'image/png' });
+      try {
+        if (navigator.canShare?.({ files: [file] })) return await navigator.share({ files: [file] });
+      } catch { return; }
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = file.name;
+      link.click();
+    }));
+    setInterval(() => ($('photoBtn').hidden = !(canAdmin() && $('start').hidden)), 400);
+
+    if (!prefs.seen) showGuide(0);
+    if (prefs.ar) translate(document.body);
 
     // ===== مؤقت الدور أونلاين: 30 ثانية =====
     let turnKey = '', timeLeft = 30;
